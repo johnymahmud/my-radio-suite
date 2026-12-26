@@ -1,11 +1,13 @@
-# Radio Charu: Current State & System Health
+# My Radio Suite: Current State & System Health
 
-- **Current Version**: `v0.9.0-hybrid-kit-plan`
+- **Product / Kit Name**: **My Radio Suite** (100% White-Label)
+- **Default Pilot Station**: **Radio Friday** (`রেডিও ফ্রাইডে`)
+- **Current Version**: `v0.9.1-whitelabel-my-radio-suite`
 - **Active Branch**: `feature/08-hybrid-cloud-radio-kit`
-- **Current Phase**: **Phase 9A: Hybrid Self-Hosted Radio Kit — Strategy, Schema & Action Plan Synced**
+- **Current Phase**: **Phase 9A: White-Label Rebranding (`My Radio Suite` / `Radio Friday`), Strategy & Schema Complete**
 - **Next Milestone**: **Phase 9B: Next.js + Tailwind Studio App (`studio-web/`) + Live ↔ Cloud AutoDJ Engine**
 - **Last Updated**: 2026-12-26
-- **Overall Health**: 🟢 V1 3-Service Docker Live Stack Hardened & Verified (`main`), V2 Hybrid Cloud Architecture & Supabase Migration Ready (`feature/08-hybrid-cloud-radio-kit`)
+- **Overall Health**: 🟢 White-Label 3-Service Docker Stack (`myradiosuite_icecast`, `myradiosuite_web_admin`, `myradiosuite_tunnel` on `myradiosuite_network`), V2 Hybrid Cloud Schema & Action Plan Ready
 
 ---
 
@@ -28,13 +30,13 @@
 
 ---
 
-## Phase 8 Architecture (Unified 3-Service Docker Ecosystem)
+## Phase 8 Architecture (Unified White-Label 3-Service Docker Ecosystem)
 
-* **Multi-Container Compose Stack (`docker-compose.yml` & `server/docker-compose.yml`)**:
-  - `icecast`: Container `radiocharu_icecast` (Port 8000), internal hostname `icecast` on `radio_net`.
-  - `web_admin`: Container `radiocharu_web_admin` (Port 3000 -> 80), `web/Dockerfile` with `nginx:alpine` base. Serves Listener Web App at `/`, RJ Dashboard at `/admin/`, and reverse proxies `/status-json.xsl` & `/live` directly to `http://icecast:8000`.
-  - `cloudflared`: Container `radiocharu_tunnel` (`cloudflare/cloudflared:latest`), depends on `icecast` and `web_admin`, runs `tunnel --no-autoupdate run` with environment variable `TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}`.
-  - Shared bridge network `radio_net` (`radiocharu_network`) allowing all 3 services to communicate without host port collisions.
+* **Multi-Container Compose Stack (`docker-compose.yml` & `server/docker-compose.yml` — project: `my-radio-suite`)**:
+  - `icecast`: Container `myradiosuite_icecast` (Port 8000), internal hostname `icecast` on `myradiosuite_network`. Dynamically injects `STATION_NAME`, `STATION_DESCRIPTION`, `STATION_LOCATION`, and credentials from `.env` via `envsubst`.
+  - `web_admin`: Container `myradiosuite_web_admin` (Port 3000 -> 80), `web/Dockerfile` with `nginx:alpine` base. Serves Listener Web App at `/`, RJ Dashboard at `/admin/`, and reverse proxies `/status-json.xsl` & `/live` directly to `http://icecast:8000`.
+  - `cloudflared`: Container `myradiosuite_tunnel` (`cloudflare/cloudflared:latest`), depends on `icecast` and `web_admin`, runs `tunnel --no-autoupdate run` with environment variable `TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}`.
+  - Portable bridge network `radio_net` (`myradiosuite_network`, `driver: bridge`) auto-created by Docker Compose on any fresh host.
 * **Nginx Configuration & Cache-Busting (`web/nginx.conf`)**:
   - Reverse proxies `/status-json.xsl` with CORS headers (`Access-Control-Allow-Origin: *`).
   - Reverse proxies `/live` with `proxy_buffering off;` and `proxy_read_timeout 86400s;` for live continuous audio streaming.
@@ -65,7 +67,7 @@
 - [x] Phase 7 Cloudflare & Public Streaming Pipeline COMPLETED: Zero Trust tunnel container, dynamic token injection, and mobile cellular E2E streaming verified.
 - [x] Phase 8 Unified 3-Service Docker Ecosystem COMPLETED: Ready for 1-click 24/7 dedicated broadcast machine deployment.
 - [x] Audit Hardening (`v0.8.1`): Removed hardcoded secrets from `icecast.xml` via `envsubst` template rendering (`entrypoint.sh`), kept proven `ICECAST_BURST_SIZE=65535` (64KB) for reliable Android Chrome playback, updated `config.js` & `admin-config.js` for same-origin LAN/domain Nginx proxy routing, fixed RJ Admin Port (`8000`) & arrow rendering (`&rarr;`), deduplicated Nginx CORS headers (`proxy_hide_header`), and disabled localhost YP directory spam.
-- [x] Phase 9A Hybrid Self-Hosted Radio Kit Foundation (`v0.9.0`): Created `feature/08-hybrid-cloud-radio-kit` branch, authored `docs/BUSINESS_PLAN_AND_PRODUCT_STRATEGY.md` and `docs/HYBRID_V2_ACTION_PLAN.md`, synced Master Blueprint & Memory Kit, and authored `supabase/migrations/001_init_hybrid_radio_kit.sql` + `studio-web/.env.example`.
+- [x] Phase 9A Hybrid Self-Hosted Radio Kit Foundation (`v0.9.1`): Master white-label refactoring to **My Radio Suite** (default pilot station: **Radio Friday**), dynamic `.env` station identity injection in Icecast, portable `myradiosuite_network` bridge (`myradiosuite_*` containers), white-label Supabase SQL schema (`logo_url`, `primary_color`, `accent_color`), and full Memory Kit & Business Plan sync.
 
 ---
 

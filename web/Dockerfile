@@ -1,10 +1,10 @@
 # ==============================================================================
-# Radio Charu - Listener Web App & RJ Admin Dashboard Nginx Image
+# My Radio Suite - Listener Web App & RJ Admin Dashboard Nginx Image
 # ==============================================================================
 FROM nginx:alpine
 
-LABEL maintainer="Radio Charu <dev@radiocharu.com>"
-LABEL description="Ultra-lightweight static web server and reverse proxy for Radio Charu"
+LABEL maintainer="My Radio Suite <dev@myradiosuite.local>"
+LABEL description="Ultra-lightweight white-label web server and reverse proxy for My Radio Suite"
 
 # Remove default Nginx welcome page
 RUN rm -rf /usr/share/nginx/html/*

@@ -13,8 +13,8 @@ class RadioTelemetry {
       isOnAir: false,
       listeners: 0,
       bitrate: 'Offline',
-      title: 'Off Air (রেডিও চারু স্টুডিও নীরব)',
-      serverName: 'Radio Charu Broadcast Engine',
+      title: 'Off Air (রেডিও ফ্রাইডে স্টুডিও নীরব)',
+      serverName: 'My Radio Suite Broadcast Engine',
       mount: '/live'
     };
   }
@@ -28,7 +28,7 @@ class RadioTelemetry {
         isOnAir: true,
         bitrate: this.lastState.bitrate === 'Offline' ? '192 kbps' : this.lastState.bitrate,
         title: this.lastState.title.includes('নীরব') || this.lastState.title.includes('অফলাইন') 
-          ? 'রেডিও চারু লাইভ সম্প্রচার (সরাসরি শুনছেন)' 
+          ? 'রেডিও ফ্রাইডে লাইভ সম্প্রচার (সরাসরি শুনছেন)' 
           : this.lastState.title
       };
       this.notify(this.lastState);
@@ -78,9 +78,9 @@ class RadioTelemetry {
         listeners: this.lastState.listeners || (this.isAudioPlaying ? 1 : 0),
         bitrate: this.isAudioPlaying ? (this.lastState.bitrate !== 'Offline' ? this.lastState.bitrate : '192 kbps') : 'Offline',
         title: this.isAudioPlaying 
-          ? (this.lastState.title && !this.lastState.title.includes('নীরব') ? this.lastState.title : 'রেডিও চারু লাইভ স্ট্রিমিং')
-          : 'Off Air (রেডিও চারু স্টুডিও নীরব)',
-        serverName: 'Radio Charu Engine',
+          ? (this.lastState.title && !this.lastState.title.includes('নীরব') ? this.lastState.title : 'রেডিও ফ্রাইডে লাইভ স্ট্রিমিং')
+          : 'Off Air (রেডিও ফ্রাইডে স্টুডিও নীরব)',
+        serverName: 'My Radio Suite Engine',
         mount: '/live',
         error: err.message
       };
@@ -97,8 +97,8 @@ class RadioTelemetry {
         isOnAir: this.isAudioPlaying,
         listeners: this.isAudioPlaying ? 1 : 0,
         bitrate: this.isAudioPlaying ? '192 kbps' : 'Offline',
-        title: this.isAudioPlaying ? 'রেডিও চারু লাইভ স্ট্রিমিং' : 'Off Air',
-        serverName: 'Radio Charu',
+        title: this.isAudioPlaying ? 'রেডিও ফ্রাইডে লাইভ স্ট্রিমিং' : 'Off Air',
+        serverName: 'Radio Friday',
         mount: '/live'
       };
     }
@@ -111,8 +111,8 @@ class RadioTelemetry {
         isOnAir: this.isAudioPlaying,
         listeners: this.isAudioPlaying ? 1 : 0,
         bitrate: this.isAudioPlaying ? '192 kbps' : 'Offline',
-        title: this.isAudioPlaying ? 'রেডিও চারু লাইভ ব্রডকাস্ট' : 'Off Air (RJ স্টুডিও সংযোগের অপেক্ষায়)',
-        serverName: icestats.server_id || 'Radio Charu Engine',
+        title: this.isAudioPlaying ? 'রেডিও ফ্রাইডে লাইভ ব্রডকাস্ট' : 'Off Air (RJ স্টুডিও সংযোগের অপেক্ষায়)',
+        serverName: icestats.server_id || 'My Radio Suite Engine',
         mount: '/live'
       };
     }
@@ -134,8 +134,8 @@ class RadioTelemetry {
         isOnAir: this.isAudioPlaying,
         listeners: this.isAudioPlaying ? 1 : 0,
         bitrate: this.isAudioPlaying ? '192 kbps' : 'Offline',
-        title: this.isAudioPlaying ? 'রেডিও চারু লাইভ স্ট্রিমিং' : 'Off Air',
-        serverName: icestats.server_id || 'Radio Charu Engine',
+        title: this.isAudioPlaying ? 'রেডিও ফ্রাইডে লাইভ স্ট্রিমিং' : 'Off Air',
+        serverName: icestats.server_id || 'My Radio Suite Engine',
         mount: '/live'
       };
     }
@@ -163,18 +163,18 @@ class RadioTelemetry {
     } else if (liveSource.stream_name) {
       title = liveSource.stream_name;
     } else {
-      title = 'রেডিও চারু লাইভ ব্রডকাস্ট';
+      title = 'রেডিও ফ্রাইডে লাইভ ব্রডকাস্ট';
     }
 
     // Clean up leading hyphen/separators if artist was omitted by DJ software
-    title = title.replace(/^[\s\-_~:|]+/, '').trim() || 'রেডিও চারু লাইভ ব্রডকাস্ট';
+    title = title.replace(/^[\s\-_~:|]+/, '').trim() || 'রেডিও ফ্রাইডে লাইভ ব্রডকাস্ট';
 
     return {
       isOnAir: true,
       listeners: listeners,
       bitrate: bitrate,
       title: title,
-      serverName: liveSource.server_name || icestats.server_id || 'Radio Charu Engine',
+      serverName: liveSource.server_name || icestats.server_id || 'My Radio Suite Engine',
       mount: liveSource.mount || '/live',
       genre: liveSource.genre || 'Eclectic'
     };

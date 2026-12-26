@@ -182,7 +182,7 @@ class DesktopWebLayout extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           const Text(
-            'রেডিও চারুর সকল লাইভ শো সরাসরি ঢাকা স্টুডিও থেকে সম্প্রচারিত হয়। আপনার যেকোনো অনুষ্ঠান বা গানের অনুরোধ আমাদের ফেসবুক পেজ অথবা শাউটবক্সে পাঠাতে পারেন।',
+            'রেডিও ফ্রাইডের সকল লাইভ শো সরাসরি ঢাকা স্টুডিও থেকে সম্প্রচারিত হয় (Powered by My Radio Suite)। আপনার যেকোনো অনুষ্ঠান বা গানের অনুরোধ আমাদের ফেসবুক পেজ অথবা শাউটবক্সে পাঠাতে পারেন।',
             style: TextStyle(
               fontSize: 13,
               color: AppTheme.textMuted,

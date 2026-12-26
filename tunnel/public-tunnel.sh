@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 echo "=============================================================================="
-echo "[Radio Charu] Starting Instant Public TLS Tunnel for Icecast..."
-echo "Forwarding port 8000 (radiocharu_icecast) to public HTTPS"
+echo "[My Radio Suite] Starting Instant Public TLS Tunnel for Icecast..."
+echo "Forwarding port 8000 (myradiosuite_icecast) to public HTTPS"
 echo "=============================================================================="
 echo ""
 echo "Look for your public https://*.lhr.life URL below:"

@@ -1,10 +1,10 @@
-# Radio Charu: Master Architecture Blueprint
+# My Radio Suite: Master Architecture Blueprint
 
 ## 1. Project Overview & Identity
-- **Project Name**: Radio Charu
-- **Tagline**: The Voice of Charukola & Beyond — High-fidelity 24/7 Community Radio
-- **Core Vision**: A robust, zero-lag, self-hosted 24/7 internet radio station streaming live RJ shows, automated playlists, community voice notes, and real-time listener interactions.
-- **Hosting Strategy**: Self-hosted on local server / dedicated machine, securely tunneled with SSL to the global internet via Cloudflare Zero Trust without requiring a public static IP or exposing router ports, paired with a cloud-hosted web frontend (Firebase Hosting).
+- **Product / Kit Name**: **My Radio Suite** (100% White-Label Hybrid Self-Hosted Online Radio Kit)
+- **Default Pilot Station**: **Radio Friday** (`রেডিও ফ্রাইডে`) — configurable by every station owner via `.env` and `/admin` Branding Settings without code edits.
+- **Core Vision**: A turnkey, zero-lag, 24/7 online radio broadcasting suite combining a self-hosted Docker live engine (Mixxx/BUTT → Icecast2) with an always-online $0-starter cloud AutoDJ & community layer (Next.js + Supabase + Cloudflare R2).
+- **Hosting Strategy**: Local PC + Cloudflare Tunnel for zero-cost community broadcasting, or $6–$12/mo Cloud VPS for 1,000+ concurrent listeners, paired with 24/7 cloud web/AutoDJ hosting on Vercel + Cloudflare R2.
 
 ---
 
@@ -129,7 +129,7 @@
 
 ## 7. V2 Strategic Evolution: Hybrid Self-Hosted Radio Kit (Approved 2026-12-26)
 
-To achieve **zero-downtime 24/7 operation** (even during local electricity/Docker outages) and build a **sellable turnkey Self-Hosted Radio Kit** without complex multi-tenant SaaS overhead, Radio Charu adopts a **Two-Layer Hybrid Architecture**:
+To achieve **zero-downtime 24/7 operation** (even during local electricity/Docker outages) and build a **sellable white-label Self-Hosted Radio Kit** without complex multi-tenant SaaS overhead, **My Radio Suite** (pilot station: **Radio Friday**) adopts a **Two-Layer Hybrid Architecture**:
 
 ```
    [ Layer 1: Local PC or $6 VPS (Docker) ]            [ Layer 2: Always-Online Cloud ($0 Starter Tier) ]

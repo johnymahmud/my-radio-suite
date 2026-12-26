@@ -1,7 +1,7 @@
 # Agent Rules & Non-Destructive Workflow Guidelines
 
 ## Core Philosophy
-We are building **Radio Charu** as a resilient, production-grade 24/7 online broadcasting platform. To preserve stability, maintain memory across sessions, and prevent regressions, all AI interactions and developer actions MUST adhere to the following rules.
+We are building **My Radio Suite** (default pilot station: **Radio Friday**) as a white-label, resilient, production-grade 24/7 Hybrid Self-Hosted Online Radio Kit. To preserve stability, maintain memory across sessions, and prevent regressions, all AI interactions and developer actions MUST adhere to the following rules.
 
 ---
 

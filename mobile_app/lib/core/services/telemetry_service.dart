@@ -32,7 +32,7 @@ class TelemetryModel {
       isServerOnline: false,
       isOnAir: false,
       title: '',
-      serverName: 'Radio Charu',
+      serverName: 'Radio Friday',
       serverDescription: 'কথা, গান ও মানুষের সংযোগ',
       listeners: 0,
       bitrate: 0,
@@ -46,7 +46,7 @@ class TelemetryModel {
       isServerOnline: true,
       isOnAir: false,
       title: '',
-      serverName: 'Radio Charu',
+      serverName: 'Radio Friday',
       serverDescription: 'কথা, গান ও মানুষের সংযোগ',
       listeners: 0,
       bitrate: 0,
@@ -89,7 +89,7 @@ class TelemetryModel {
       final title = activeSource['title']?.toString() ?? 
                     activeSource['yp_currently_playing']?.toString() ?? '';
       final serverName = activeSource['server_name']?.toString() ?? 
-                         icestats['server_id']?.toString() ?? 'Radio Charu';
+                         icestats['server_id']?.toString() ?? 'Radio Friday';
       final serverDescription = activeSource['server_description']?.toString() ?? 
                                  'কথা, গান ও মানুষের সংযোগ';
       final listeners = int.tryParse(activeSource['listeners']?.toString() ?? '0') ?? 0;

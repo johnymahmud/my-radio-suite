@@ -1,13 +1,13 @@
-// Radio Charu - Service Worker (PWA Shell & Cache Manager)
-const CACHE_NAME = 'radiocharu-v2.2.2';
+// My Radio Suite - Service Worker (PWA Shell & Cache Manager)
+const CACHE_NAME = 'myradiosuite-v2.3.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './css/style.css',
-  './js/config.js?v=2.2.2',
-  './js/audio-player.js?v=2.2.2',
-  './js/telemetry.js?v=2.2.2',
-  './js/app.js?v=2.2.2',
+  './js/config.js?v=2.3.0',
+  './js/audio-player.js?v=2.3.0',
+  './js/telemetry.js?v=2.3.0',
+  './js/app.js?v=2.3.0',
   './manifest.json',
   './icons/logo.svg'
 ];

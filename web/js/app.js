@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
       playBtn.setAttribute('aria-label', 'পজ করুন');
       playBtn.classList.remove('is-loading');
       playBtn.classList.add('is-playing');
-      document.title = `▶ ${trackTitleEl.textContent} | রেডিও চারু`;
+      document.title = `▶ ${trackTitleEl.textContent} | রেডিও ফ্রাইডে`;
     } else {
       telemetry.setAudioPlaying(false);
       spinner.classList.add('hidden');
@@ -116,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
       playIcon.classList.remove('hidden');
       playBtn.setAttribute('aria-label', 'প্লে করুন');
       playBtn.classList.remove('is-loading', 'is-playing');
-      document.title = 'রেডিও চারু - কথা, গান ও মানুষের সংযোগ';
+      document.title = 'রেডিও ফ্রাইডে — My Radio Suite';
     }
   }
 
@@ -129,7 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
       broadcastStateEl.className = 'metric-value text-success';
       listenersCountEl.textContent = state.listeners;
       bitrateEl.textContent = state.bitrate;
-      trackTitleEl.textContent = state.title || 'রেডিও চারু লাইভ ব্রডকাস্ট';
+      trackTitleEl.textContent = state.title || 'রেডিও ফ্রাইডে লাইভ ব্রডকাস্ট';
     } else {
       statusPill.className = 'status-pill off-air';
       statusDot.className = 'status-dot dot-offline';
@@ -138,7 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
       broadcastStateEl.className = 'metric-value text-muted';
       listenersCountEl.textContent = '০';
       bitrateEl.textContent = '--';
-      trackTitleEl.textContent = state.title || 'রেডিও চারু স্টুডিও নীরব';
+      trackTitleEl.textContent = state.title || 'রেডিও ফ্রাইডে স্টুডিও নীরব';
     }
   }
 

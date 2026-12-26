@@ -1,7 +1,9 @@
-# Radio Charu V2 — Hybrid Self-Hosted Radio Kit Action Plan
+# My Radio Suite (V2) — White-Label Hybrid Self-Hosted Radio Kit Action Plan
 
+- **Product / Kit Name**: **My Radio Suite** (100% White-Label)
+- **Default Pilot Station**: **Radio Friday** (`রেডিও ফ্রাইডে`)
 - **Active Branch**: `feature/08-hybrid-cloud-radio-kit`
-- **Architecture**: Docker Icecast2 Live Engine (existing V1) + Next.js App Router (`studio-web/`) + Supabase (Postgres + Auth + Realtime) + Cloudflare R2 (Zero-Egress MP3/Podcast AutoDJ Storage)
+- **Architecture**: White-Label Docker Icecast2 Live Engine + Next.js App Router (`studio-web/`) + Supabase (Postgres + Auth + Realtime) + Cloudflare R2 (Zero-Egress MP3/Podcast AutoDJ Storage)
 - **Date**: 2026-12-26
 
 ---
@@ -85,14 +87,14 @@ All tables follow Supabase Postgres Best Practices (`uuid` primary keys, `timest
 To connect the real cloud layer (Phase 9B/9C), you will need 3 free accounts:
 
 1. **Supabase Free Account** ([supabase.com](https://supabase.com)):
-   - Create 1 new project (e.g., `radiocharu-hybrid`, Region: Singapore `ap-southeast-1` for lowest latency to Bangladesh).
+   - Create 1 new project (e.g., `my-radio-suite`, Region: Singapore `ap-southeast-1` for lowest latency to Bangladesh).
    - Run `supabase/migrations/001_init_hybrid_radio_kit.sql` in **SQL Editor**.
    - Create 1 RJ Admin user in **Authentication → Users**.
    - Copy: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
 2. **Cloudflare R2 Free Bucket** (inside your existing [dash.cloudflare.com](https://dash.cloudflare.com) account):
-   - Go to **R2 Object Storage → Create bucket** (e.g., `radiocharu-media`).
+   - Go to **R2 Object Storage → Create bucket** (e.g., `my-radio-suite-media`).
    - Enable **Public Development URL** (or attach custom subdomain like `media.yourdomain.com`) + configure CORS for `GET, PUT, HEAD`.
-   - Create an **R2 API Token** (Object Read & Write for `radiocharu-media`).
+   - Create an **R2 API Token** (Object Read & Write for `my-radio-suite-media`).
    - Copy: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_BASE_URL`.
 3. **Vercel Free Account** ([vercel.com](https://vercel.com)):
    - Sign in with your GitHub account (`johnymahmud`) to deploy `studio-web/` in 1 click when ready.

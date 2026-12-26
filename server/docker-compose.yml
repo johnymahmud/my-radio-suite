@@ -1,14 +1,20 @@
+name: my-radio-suite
+
 services:
   icecast:
     build:
       context: ./icecast
       dockerfile: Dockerfile
-    container_name: radiocharu_icecast
+    container_name: myradiosuite_icecast
     hostname: icecast
     restart: unless-stopped
     ports:
       - "${ICECAST_PORT:-8000}:8000"
     environment:
+      - STATION_NAME=${STATION_NAME:-Radio Friday}
+      - STATION_DESCRIPTION=${STATION_DESCRIPTION:-Powered by My Radio Suite - 24/7 Live Online Radio}
+      - STATION_LOCATION=${STATION_LOCATION:-Dhaka, Bangladesh}
+      - STATION_URL=${STATION_URL:-https://myradiosuite.local}
       - ICECAST_PORT=${ICECAST_PORT:-8000}
       - ICECAST_SOURCE_PASSWORD=${ICECAST_SOURCE_PASSWORD:-CharuLiveSource2026!}
       - ICECAST_RELAY_PASSWORD=${ICECAST_RELAY_PASSWORD:-CharuLiveRelay2026!}
@@ -29,7 +35,7 @@ services:
     build:
       context: ..
       dockerfile: web/Dockerfile
-    container_name: radiocharu_web_admin
+    container_name: myradiosuite_web_admin
     restart: unless-stopped
     ports:
       - "${WEB_PORT:-3000}:80"
@@ -40,7 +46,7 @@ services:
 
   cloudflared:
     image: cloudflare/cloudflared:latest
-    container_name: radiocharu_tunnel
+    container_name: myradiosuite_tunnel
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
@@ -53,5 +59,5 @@ services:
 
 networks:
   radio_net:
-    name: radiocharu_network
-    external: true
+    name: myradiosuite_network
+    driver: bridge

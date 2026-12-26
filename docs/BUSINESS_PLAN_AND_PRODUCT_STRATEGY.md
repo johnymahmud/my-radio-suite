@@ -1,8 +1,10 @@
-# Radio Charu — Business Plan & Hybrid Self-Hosted Radio Kit Strategy
+# My Radio Suite — Business Plan & White-Label Hybrid Self-Hosted Radio Kit Strategy
 
 - **Last Updated**: 2026-12-26
+- **Product / Kit Name**: **My Radio Suite** (100% White-Label)
+- **Default Pilot / Demo Station**: **Radio Friday** (`রেডিও ফ্রাইডে`)
 - **Strategic Model**: **Hybrid Self-Hosted Radio-in-a-Box (BYO-Server + Zero-Cost Cloud AutoDJ)**
-- **Target Evolution**: Start with **Radio Charu** as flagship live showcase → Package & sell turnkey **Radio Kit** to independent RJs, community stations, campuses, podcasters, news portals, and regional brands.
+- **Target Evolution**: Launch **Radio Friday** as the flagship live showcase → Package & sell white-label **My Radio Suite** to independent RJs, community stations, campuses, podcasters, news portals, and regional brands (each customer sets their own station name, logo, colors & stream URLs directly from `/admin`).
 
 ---
 
@@ -35,7 +37,7 @@ In December 2026, we audited two strategic paths:
 
 ## 3. Product Packaging & Revenue Model
 
-Once **Radio Charu** passes full production verification, we package the entire repository as a commercial **Turnkey Radio-in-a-Box Kit**:
+Once **Radio Friday** (our pilot showcase) passes full production verification, we package the entire repository as a commercial white-label **My Radio Suite** Kit:
 
 ### Tier 1: Self-Hosted Radio Starter Kit (One-Time License — e.g. $49–$99 / ৳3,500–৳7,500)
 - Complete Docker Icecast2 Live Engine (`docker-compose.yml` + 1-click setup scripts).

@@ -1,6 +1,6 @@
-# Radio Charu - Core Audio Server Engine
+# My Radio Suite - Core Audio Server Engine
 
-This directory contains the Dockerized **Icecast 2.4** media server for Radio Charu.
+This directory contains the Dockerized white-label **Icecast 2.4** media server for **My Radio Suite** (default pilot station: **Radio Friday**).
 
 ---
 
@@ -47,11 +47,11 @@ To broadcast live audio from your microphone, mixing console, or DJ software:
 ### Recommended Tool: BUTT (Broadcast Using This Tool)
 1. Download & open [BUTT](https://danielnoethen.de/butt/).
 2. Navigate to **Settings** -> **Main** -> **Server** -> Click **Add**:
-   - **Name**: `Radio Charu Local`
+   - **Name**: `Radio Friday Local`
    - **Type**: `Icecast`
    - **Server**: `localhost` (or LAN IP)
    - **Port**: `8000`
-   - **Password**: `CharuLiveSource2026!`
+   - **Password**: `(from your .env ICECAST_SOURCE_PASSWORD)`
    - **Icecast Mountpoint**: `/live`
    - **Icecast User**: `source`
 3. Navigate to **Audio** settings:
@@ -69,7 +69,7 @@ To broadcast live audio from your microphone, mixing console, or DJ software:
    - **Port**: `8000`
    - **Mount**: `/live`
    - **Login**: `source`
-   - **Password**: `CharuLiveSource2026!`
+   - **Password**: `(from your .env ICECAST_SOURCE_PASSWORD)`
    - **Bitrate**: `192 kbps`, Format: `MP3`
 3. Check **Enable live broadcasting** or press `Ctrl + L` to go live.
 
@@ -82,6 +82,6 @@ Once connected and broadcasting:
 | Resource | URL | Description |
 | :--- | :--- | :--- |
 | **Direct Audio Stream** | `http://localhost:8000/live` | Open in browser, VLC (`Media -> Open Network Stream`), or mobile player |
-| **Web Admin Panel** | `http://localhost:8000/admin/` | Login with user `admin` / pass `CharuAdminSecure2026!` |
+| **Web Admin Panel** | `http://localhost:8000/admin/` | Login with `ICECAST_ADMIN_USER` / `ICECAST_ADMIN_PASSWORD` from `.env` |
 | **Real-time Status JSON** | `http://localhost:8000/status-json.xsl` | Public JSON telemetry for web visualizers & frontend stats |
 | **Web Status Page** | `http://localhost:8000/status.xsl` | Default Icecast web status view |

@@ -24,7 +24,8 @@ function detectAdminBaseUrl() {
 const BASE_SERVER_URL = detectAdminBaseUrl();
 
 const ADMIN_CONFIG = {
-  STATION_NAME: 'Radio Charu (রেডিও চারু)',
+  SUITE_NAME: 'My Radio Suite',
+  STATION_NAME: 'Radio Friday (রেডিও ফ্রাইডে)',
   PANEL_TITLE: 'Broadcaster Control Panel',
 
   // Ground-Truth Endpoints

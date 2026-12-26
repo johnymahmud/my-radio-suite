@@ -1,6 +1,23 @@
-# Radio Charu: Project History & Decision Ledger
+# My Radio Suite: Project History & Decision Ledger
 
 All architectural decisions, major implementation milestones, and key sessions are recorded here in reverse chronological order.
+
+---
+
+### [2026-12-26] - Master White-Label Refactoring: My Radio Suite & Pilot Station Radio Friday (`v0.9.1`)
+- **Branch**: `feature/08-hybrid-cloud-radio-kit`
+- **Author**: Antigravity Assistant & Product Owner
+- **Decision & Action Items Completed**:
+  1. **Product vs Station Separation**:
+     - Established **`My Radio Suite`** as the white-label Hybrid Self-Hosted Radio Kit brand (ready to sell/license to any station owner).
+     - Set **`Radio Friday` (`রেডিও ফ্রাইডে`)** as the default pilot/showcase station (removing collisions with a separate Radio Charu project).
+  2. **Dynamic White-Label Injection Everywhere**:
+     - Upgraded `server/icecast/icecast.xml`, `entrypoint.sh`, `docker-compose.yml`, and `server/.env.example` to inject `STATION_NAME`, `STATION_DESCRIPTION`, `STATION_LOCATION`, and `STATION_URL` from `.env` via `envsubst`.
+     - Upgraded `supabase/migrations/001_init_hybrid_radio_kit.sql` `station_settings` with `logo_url`, `primary_color`, `accent_color`, `location`, and broadcast hints so station owners customize branding directly from `/admin`.
+  3. **Portable Docker Naming & Bridge Network**:
+     - Renamed Compose project to `my-radio-suite` with containers `myradiosuite_icecast`, `myradiosuite_web_admin`, `myradiosuite_tunnel` on auto-provisioned `myradiosuite_network` (`driver: bridge` — eliminating manual `docker network create` setup).
+  4. **Full Codebase & Docs Rebrand**:
+     - Rebranded V1 Web/Admin (`web/`, `admin/`), Tunnel scripts (`tunnel/`, `server/tunnel/`), Flutter defaults & tests (`mobile_app/`), `README.md`, and all `docs/` Memory Kit files.
 
 ---
 

@@ -1,8 +1,8 @@
 <icecast>
-    <!-- Server Identity & Metadata -->
-    <location>Dhaka, Bangladesh</location>
-    <admin>admin@radiocharu.local</admin>
-    <server-id>Radio Charu Broadcast Engine/2.4.4</server-id>
+    <!-- Server Identity & Metadata (White-label injected from .env at runtime) -->
+    <location>${STATION_LOCATION}</location>
+    <admin>admin@myradiosuite.local</admin>
+    <server-id>My Radio Suite Broadcast Engine/2.4.4</server-id>
     <hostname>localhost</hostname>
 
     <!-- Global Connection & Buffer Limits (injected from .env at runtime) -->
@@ -53,9 +53,9 @@
         <max-listeners>${ICECAST_MAX_CLIENTS}</max-listeners>
         <burst-size>${ICECAST_BURST_SIZE}</burst-size>
         <public>0</public>
-        <stream-name>Radio Charu Live Stream</stream-name>
-        <stream-description>The Voice of Charukola &amp; Beyond - 24/7 Live Stream</stream-description>
-        <stream-url>https://radiocharu.com</stream-url>
+        <stream-name>${STATION_NAME} Live Stream</stream-name>
+        <stream-description>${STATION_DESCRIPTION}</stream-description>
+        <stream-url>${STATION_URL}</stream-url>
         <genre>Eclectic, World, Indie, Talk, Bangla</genre>
         <bitrate>192</bitrate>
         <type>audio/mpeg</type>
@@ -68,7 +68,7 @@
         <max-listeners>500</max-listeners>
         <burst-size>${ICECAST_BURST_SIZE}</burst-size>
         <public>0</public>
-        <stream-name>Radio Charu Ambient Loop</stream-name>
+        <stream-name>${STATION_NAME} Ambient Loop</stream-name>
     </mount>
 
     <!-- Filesystem Paths -->

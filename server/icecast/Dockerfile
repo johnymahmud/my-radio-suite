@@ -1,5 +1,5 @@
 # ==============================================================================
-# Radio Charu - Production-Grade Icecast2 Audio Engine Container
+# My Radio Suite - Production-Grade White-Label Icecast2 Audio Engine Container
 # ==============================================================================
 FROM alpine:3.20
 

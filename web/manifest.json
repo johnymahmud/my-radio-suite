@@ -1,7 +1,7 @@
 {
-  "name": "Radio Charu - কথা, গান ও মানুষের সংযোগ",
-  "short_name": "RadioCharu",
-  "description": "High-Fidelity 24/7 Community Radio Broadcasting from Dhaka",
+  "name": "Radio Friday - Powered by My Radio Suite",
+  "short_name": "RadioFriday",
+  "description": "24/7 Community Online Radio powered by My Radio Suite",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",

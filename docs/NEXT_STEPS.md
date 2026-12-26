@@ -1,8 +1,9 @@
-# Radio Charu: Next Actionable Steps & Hybrid V2 Roadmap
+# My Radio Suite: Next Actionable Steps & Hybrid V2 Roadmap
 
-## Current Milestone: Phase 9A Complete ✅ (`feature/08-hybrid-cloud-radio-kit`)
-- **V1 Live Engine (`main`)**: Hardened 3-service Docker ecosystem (`radiocharu_icecast` with `.env` injection & 64KB burst, `radiocharu_web_admin` with clean CORS & LAN routing, `radiocharu_tunnel` connected to Dhaka/Mumbai Cloudflare edge) — verified live with Mixxx + Android mobile playback.
-- **V2 Hybrid Strategy & Schema (`feature/08-hybrid-cloud-radio-kit`)**:
+## Current Milestone: Phase 9A Complete & White-Label Refactored ✅ (`feature/08-hybrid-cloud-radio-kit`)
+- **Product / Kit**: **My Radio Suite** | **Default Pilot Station**: **Radio Friday** (`রেডিও ফ্রাইডে`)
+- **V1 Live Engine**: White-label 3-service Docker ecosystem (`myradiosuite_icecast`, `myradiosuite_web_admin`, `myradiosuite_tunnel` on portable `myradiosuite_network`).
+- **V2 Hybrid Strategy & Schema**:
   - Business Plan: [`docs/BUSINESS_PLAN_AND_PRODUCT_STRATEGY.md`](./BUSINESS_PLAN_AND_PRODUCT_STRATEGY.md)
   - Technical Action Plan: [`docs/HYBRID_V2_ACTION_PLAN.md`](./HYBRID_V2_ACTION_PLAN.md)
   - Database Migration: [`supabase/migrations/001_init_hybrid_radio_kit.sql`](../supabase/migrations/001_init_hybrid_radio_kit.sql)
@@ -14,13 +15,13 @@
 
 ### Step 1: User Cloud Account Preparation (~10 minutes — Free Tier $0)
 1. **Supabase** ([supabase.com](https://supabase.com)):
-   - Create project `radiocharu-hybrid` (Region: `ap-southeast-1` Singapore).
+   - Create project `my-radio-suite` (Region: `ap-southeast-1` Singapore).
    - Paste & run [`supabase/migrations/001_init_hybrid_radio_kit.sql`](../supabase/migrations/001_init_hybrid_radio_kit.sql) in **SQL Editor**.
    - Create 1 RJ Admin account in **Authentication → Users**.
    - Collect `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
 2. **Cloudflare R2** ([dash.cloudflare.com](https://dash.cloudflare.com)):
-   - Create bucket `radiocharu-media`, enable Public URL + CORS (`GET, PUT, HEAD`).
-   - Create API Token (Object Read & Write for `radiocharu-media`).
+   - Create bucket `my-radio-suite-media`, enable Public URL + CORS (`GET, PUT, HEAD`).
+   - Create API Token (Object Read & Write for `my-radio-suite-media`).
    - Collect `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_BASE_URL`.
 3. **Vercel** ([vercel.com](https://vercel.com)):
    - Sign in with GitHub (`johnymahmud`) for 1-click deployment of `studio-web/`.

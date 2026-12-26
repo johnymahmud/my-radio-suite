@@ -1,5 +1,8 @@
 -- ==============================================================================
--- Radio Charu V2 - Hybrid Self-Hosted Radio Kit
+-- My Radio Suite (V2) - Hybrid Self-Hosted Radio Kit
+-- Default Pilot Station: Radio Friday (রেডিও ফ্রাইডে)
+-- 100% White-Label: Station owners customize name, tagline, logo, colors & URLs
+-- directly from the RJ Admin Dashboard (/admin) without editing code.
 -- Supabase PostgreSQL Initial Migration (001_init_hybrid_radio_kit.sql)
 -- Follows Supabase Postgres Best Practices:
 --   * Explicit timestamptz / text / integer / bigint / uuid types
@@ -24,19 +27,26 @@ end;
 $$;
 
 -- ------------------------------------------------------------------------------
--- 1. station_settings (Single-row station identity, endpoints & live ticker)
+-- 1. station_settings (Single-row white-label station identity, theme & ticker)
 -- ------------------------------------------------------------------------------
 create table if not exists public.station_settings (
   id integer primary key default 1 check (id = 1),
-  station_name text not null default 'রেডিও চারু',
-  station_name_en text not null default 'Radio Charu',
-  tagline text not null default 'কথা, গান ও মানুষের সংযোগ',
+  station_name text not null default 'রেডিও ফ্রাইডে',
+  station_name_en text not null default 'Radio Friday',
+  tagline text not null default 'কথা, গান ও মানুষের সংযোগ • Powered by My Radio Suite',
+  location text not null default 'Dhaka, Bangladesh',
+  logo_url text not null default '',
+  primary_color text not null default '#0E7A3D',
+  accent_color text not null default '#F37021',
   timezone text not null default 'Asia/Dhaka',
   live_stream_url text not null default 'http://localhost:8000/live',
   live_status_url text not null default 'http://localhost:8000/status-json.xsl',
+  broadcast_host_hint text not null default 'localhost',
+  broadcast_port_hint integer not null default 8000 check (broadcast_port_hint between 1 and 65535),
+  broadcast_mount text not null default '/live',
   autodj_enabled boolean not null default true,
   ticker_enabled boolean not null default false,
-  ticker_text text not null default 'রেডিও চারুতে স্বাগতম! আপনার পছন্দের গানের অনুরোধ পাঠান শাউটবক্সে।',
+  ticker_text text not null default 'রেডিও ফ্রাইডে-তে স্বাগতম! আপনার পছন্দের গানের অনুরোধ পাঠান শাউটবক্সে।',
   facebook_url text not null default '',
   youtube_url text not null default '',
   updated_at timestamptz not null default now()
@@ -58,7 +68,7 @@ on conflict (id) do nothing;
 create table if not exists public.autodj_tracks (
   id uuid primary key default gen_random_uuid(),
   title text not null check (char_length(trim(title)) between 1 and 200),
-  artist text not null default 'Radio Charu Archive' check (char_length(artist) <= 150),
+  artist text not null default 'Station Archive' check (char_length(artist) <= 150),
   category text not null default 'music' check (category in ('music', 'podcast', 'jingle', 'show')),
   r2_key text not null unique,
   public_url text not null,

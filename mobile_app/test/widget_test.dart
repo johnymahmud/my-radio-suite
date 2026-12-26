@@ -13,7 +13,7 @@ void main() {
     await tester.pump();
 
     // Verify station title is displayed
-    expect(find.text('রেডিও চারু'), findsWidgets);
+    expect(find.text('রেডিও ফ্রাইডে'), findsWidgets);
   });
 
   testWidgets('RadioCharuApp tablet layout test', (WidgetTester tester) async {
@@ -25,7 +25,7 @@ void main() {
     await tester.pumpWidget(const RadioCharuApp());
     await tester.pump();
 
-    expect(find.text('রেডিও চারু'), findsWidgets);
+    expect(find.text('রেডিও ফ্রাইডে'), findsWidgets);
   });
 
   testWidgets('RadioCharuApp desktop layout test', (WidgetTester tester) async {
@@ -37,7 +37,7 @@ void main() {
     await tester.pumpWidget(const RadioCharuApp());
     await tester.pump();
 
-    expect(find.text('রেডিও চারু'), findsWidgets);
+    expect(find.text('রেডিও ফ্রাইডে'), findsWidgets);
     expect(find.text('অনলাইন স্টুডিও সংযোগ'), findsOneWidget);
   });
 }

@@ -1,7 +1,8 @@
 class AppStrings {
-  // Station Identity
-  static const String appTitle = 'Radio Charu';
-  static const String appTitleBangla = 'রেডিও চারু';
+  // Station Identity (Default Pilot Station: Radio Friday — Powered by My Radio Suite)
+  static const String suiteName = 'My Radio Suite';
+  static const String appTitle = 'Radio Friday';
+  static const String appTitleBangla = 'রেডিও ফ্রাইডে';
   static const String stationTagline = 'কথা, গান ও মানুষের সংযোগ';
   static const String subTagline = '২৪ ঘণ্টা সরাসরি সম্প্রচার';
 
@@ -42,12 +43,12 @@ class AppStrings {
   static const String shoutboxSubtitle = 'আপনার অনুভূতি, গানের অনুরোধ বা মতামত আমাদের সাথে শেয়ার করুন!';
   static const String shoutboxPlaceholder = 'আপনার বার্তা লিখুন...';
   static const String send = 'পাঠান';
-  static const String sampleMessage1 = 'রেডিও চারুর গান শুনছি, অনেক ভালো লাগছে!';
+  static const String sampleMessage1 = 'রেডিও ফ্রাইডের গান শুনছি, অনেক ভালো লাগছে!';
   static const String sampleMessage2 = 'পরবর্তী গানটি বাজানোর অনুরোধ রইল।';
   static const String sampleUser1 = 'তন্ময় (ঢাকা)';
   static const String sampleUser2 = 'অনন্যা (চট্টগ্রাম)';
 
   // Footer
-  static const String footerCopyright = '© ২০২৬ রেডিও চারু • সর্বস্বত্ব সংরক্ষিত';
-  static const String footerEngine = 'Icecast2 ও Flutter দ্বারা চালিত';
+  static const String footerCopyright = '© ২০২৬ রেডিও ফ্রাইডে • My Radio Suite';
+  static const String footerEngine = 'My Radio Suite • Icecast2 ও Flutter দ্বারা চালিত';
 }

@@ -29,7 +29,8 @@ function detectBaseStreamUrl() {
 const BASE_EDGE_URL = detectBaseStreamUrl();
 
 const CONFIG = {
-  STATION_NAME: 'রেডিও চারু',
+  SUITE_NAME: 'My Radio Suite',
+  STATION_NAME: 'রেডিও ফ্রাইডে',
   STATION_TAGLINE: 'কথা, গান ও মানুষের সংযোগ',
   STATION_LOCATION: 'Dhaka, Bangladesh',
 

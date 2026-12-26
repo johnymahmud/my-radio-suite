@@ -1,7 +1,7 @@
 # Cloudflare Zero Trust Tunnel Integration Guide
 # ক্লাউডফ্লেয়ার জিরো ট্রাস্ট টানেল সেটআপ গাইড
 
-This guide provides step-by-step instructions (in English & বাংলা) on how to securely expose the **Radio Charu** Icecast broadcast engine to the global internet with free automated SSL certificates, zero router port forwarding, and complete ISP CGNAT bypass.
+This guide provides step-by-step instructions (in English & বাংলা) on how to securely expose the **My Radio Suite** Icecast broadcast engine to the global internet with free automated SSL certificates, zero router port forwarding, and complete ISP CGNAT bypass.
 
 ---
 
@@ -43,7 +43,7 @@ Follow these 5 simple steps:
 1. Inside the Zero Trust dashboard, navigate to **Networks** $\rightarrow$ **Tunnels** (অথবা **Access** $\rightarrow$ **Tunnels**).
 2. Click the **Add a tunnel** button.
 3. Select **Cloudflared** as the connector type and click **Next**.
-4. Set the tunnel name: `radiocharu-tunnel` and click **Save tunnel**.
+4. Set the tunnel name: `myradiosuite-tunnel` and click **Save tunnel**.
 
 ### Step 3: Copy Your Tunnel Secret Token
 1. Under the **Install and run a connector** step, select the **Docker** tab.
@@ -64,7 +64,7 @@ Follow these 5 simple steps:
    - **Domain**: Select your configured domain (e.g., `yourdomain.com`)
    - **Path**: Leave empty
    - **Service Type**: `HTTP`
-   - **URL / Hostname**: `icecast_engine:8000`  *(IMPORTANT: Do not use localhost; use `icecast_engine:8000` because both containers share the Docker network)*
+   - **URL / Hostname**: `icecast:8000`  *(IMPORTANT: Do not use localhost; use `icecast:8000` because both containers share `myradiosuite_network`)*
 3. Click **Save hostname**.
 
 ### Step 5: Start the 2-Container Stack
@@ -77,8 +77,9 @@ Follow these 5 simple steps:
    docker compose -f server/docker-compose.yml ps
    ```
    You should see:
-   - `radiocharu_icecast` (Up healthy)
-   - `radiocharu_tunnel` (Up)
+   - `myradiosuite_icecast` (Up healthy)
+   - `myradiosuite_web_admin` (Up)
+   - `myradiosuite_tunnel` (Up)
 
 3. Inspect tunnel logs:
    ```powershell
