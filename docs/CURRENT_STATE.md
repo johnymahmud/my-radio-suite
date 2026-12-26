@@ -1,76 +1,60 @@
-# My Radio Suite: Current State & System Health
+# My Radio Suite: Current State & System Health (AI Cold-Start Snapshot)
 
-- **Product / Kit Name**: **My Radio Suite** (100% White-Label)
-- **Default Pilot Station**: **Radio Friday** (`রেডিও ফ্রাইডে`)
-- **Current Version**: `v0.9.2-nextjs-hybrid-studio`
-- **Active Branch**: `feature/08-hybrid-cloud-radio-kit`
-- **Current Phase**: **Phase 9B & 9C Complete: Next.js Hybrid Studio App (`studio-web/`) Built & Verified**
-- **Next Milestone**: **Phase 9D: Connect Supabase + Cloudflare R2 Keys, Deploy to Vercel & Run Power-Cut Failover E2E Test**
-- **Last Updated**: 2026-12-26
-- **Overall Health**: 🟢 White-Label 3-Service Docker Stack (`myradiosuite_*`), Next.js 15.5.31 Hybrid Studio (`studio-web/` on `:3001`), and Supabase SQL Migration Ready
+> **For Future AI Agents / Developers:** Read this file + [`docs/AGENT_RULES.md`](./AGENT_RULES.md) + [`docs/NEXT_STEPS.md`](./NEXT_STEPS.md) before touching any code.  
+> **MANDATORY RULE 4:** NEVER auto-sync docs, `git commit`, or `git push` without the user testing first and giving explicit permission!
+
+- **Product / Kit Name**: **My Radio Suite** (100% White-Label Hybrid Self-Hosted Online Radio Kit)
+- **Default Pilot / Showcase Station**: **Radio Friday** (`রেডিও ফ্রাইডে`)
+- **GitHub Repository**: `https://github.com/johnymahmud/my-radio-suite.git` *(renamed from `radiocharu-web-app` on 2026-12-26; local folder still `f:\Vibecoding\radiocharu-web-app`)*
+- **Current Version**: `v0.9.3-studio-console-deck`
+- **Active Branch**: `feature/08-hybrid-cloud-radio-kit` *(Stable hardened V1 remains untouched on `main`)*
+- **Current Phase**: **Phase 9C+ Complete — Next.js V2 Hybrid Studio, Live AutoDJ Broadcast Console Deck, Dual Cloud Storage & Browser Mic Recorder Built & Locally Verified**
+- **Next Milestone**: **Phase 9D — Remaining E2E Tests (Mic Recording, Shoutbox/Ticker, Branding), Vercel 24/7 Cloud Deployment & Real-Time Web-Mic Research (LiveKit vs Docker WebDJ)**
+- **Last Updated**: 2026-12-27
 
 ---
 
-## Active Status & System Snapshot
+## 1. Complete System Status Matrix (Ground Truth)
 
-| Component | Status | Target Host / Port | Details |
+| Component | Location | Status | Verified / Notes |
 | :--- | :--- | :--- | :--- |
-| **Directory Scaffolding** | ✅ Completed | Local workspace | `docs/`, `server/icecast/`, `server/tunnel/`, `web/`, `admin/`, `mobile_app/`, `tunnel/`, `shared/` initialized |
-| **AI Memory Kit** | ✅ Completed & Synced | `docs/` | `AGENT_RULES.md`, `MASTER_BLUEPRINT.md`, `CURRENT_STATE.md`, `PROJECT_LOG.md`, `NEXT_STEPS.md`, `BUSINESS_PLAN_AND_PRODUCT_STRATEGY.md`, `HYBRID_V2_ACTION_PLAN.md` |
-| **V2 Supabase SQL Schema** | ✅ Authored & Ready | `supabase/migrations/` | `001_init_hybrid_radio_kit.sql` (Settings, R2 AutoDJ Tracks, Schedules, Realtime Shoutbox, Song Requests + optimized RLS) |
-| **V2 Next.js Studio App** | 🟢 Built & Verified (`0 errors`) | `studio-web/` (`:3001`) | Next.js 15.5.31 + Tailwind v4: White-Label Listener App (`/`), Hybrid Live↔Cloud AutoDJ (Virtual Live Clock), Realtime Shoutbox/Requests/Ticker, Secure RJ Admin (`/admin`), Cloudflare R2 Uploader |
-| **Root Git Configuration** | ✅ Completed | `.gitignore` | Configured for Node, Docker logs, OS metadata, Flutter/Dart, and environment secrets |
-| **Icecast Engine Docker** | 🟢 Running & Healthy | `localhost:8000` (`icecast:8000`) | Verified Alpine Icecast 2.4 container, `.env` runtime template rendering (`envsubst`), proven 64KB burst (`65535`), `/live` & `/status-json.xsl` live |
-| **Web & RJ Admin Docker** | 🟢 Running & Healthy | `localhost:3000` (`web_admin:80`) | Nginx Alpine container serving Listener Web Player (`/`), RJ Admin (`/admin/`), same-origin LAN/domain proxy routing, single clean CORS header |
-| **Cloudflare Tunnel Gateway** | 🟢 COMPLETED & Production Ready | `stream.yourdomain.com` / `radio_net` | `radiocharu_tunnel` container configured on `radio_net` bridge with dynamic token injection; mobile cellular E2E streaming verified |
-| **Quick Ephemeral Tunnel** | 🟢 Test Scripts Ready | `*.trycloudflare.com` / `*.lhr.life` | Verified `tunnel/quick-tunnel.bat` & `tunnel/public-tunnel.bat` routing directly to `icecast:8000` |
-| **Signal-Driven Web App & PWA** | 🟢 Verified & Stable | `web/` & Port 3000 | Direct HTML5 audio streaming, reverse proxy to Icecast, real-time ON AIR telemetry |
-| **RJ Admin Control Panel** | 🟢 Caster.fm Parity & Light Theme | `admin/` & Port 3000/admin/ | Caster.fm clean white light theme permanently integrated, 1-click clipboard copy, PWA & Nginx cache-busting |
-| **Multi-Platform Adaptive Flutter App** | 🟢 Adaptive & Tested | `mobile_app/` (Android/iOS/Web/Desktop) | Breakpoint-driven (`<650px`, `650-1100px`, `>1100px`) layouts, 0 lint errors, 100% test pass |
+| **V1 Live Docker Engine (Icecast2)** | [`server/icecast/`](../server/icecast/) & [`docker-compose.yml`](../docker-compose.yml) | 🟢 **Live & Hardened** | Container `myradiosuite_icecast` (`:8000`) on portable `myradiosuite_network`. Dynamic `.env` injection (`envsubst`) for `STATION_NAME` & passwords. Proven `ICECAST_BURST_SIZE=65535` (do NOT raise to `131072` — causes Android Chrome stall). |
+| **V1 Nginx Web & Legacy Admin** | [`web/`](../web/) & [`web/nginx.conf`](../web/nginx.conf) | 🟢 **Live & Verified** | Container `myradiosuite_web_admin` (`:3000`). Single deduplicated CORS headers (`proxy_hide_header`), same-origin LAN/domain proxy routing (`192.168.0.100:3000` tested live on Android mobile with Mixxx!). |
+| **Cloudflare Zero Trust Tunnel** | `myradiosuite_tunnel` & [`tunnel/`](../tunnel/) | 🟢 **Connected** | Connected via QUIC to Dhaka (`dac07`) & Mumbai (`bom08`) edge using token in `.env`. Public custom domain routing deferred until custom domain is ready. |
+| **V2 Next.js Hybrid Studio App** | [`studio-web/`](../studio-web/) (`:3001`) | 🟢 **Built & Verified** | Next.js `15.5.31` (patched CVE-2025-66478), React 19, TypeScript (`0 errors`), Tailwind v4. Runs locally on `http://localhost:3001` (`/` Listener, `/admin` RJ Studio, `/admin/login` Auth). |
+| **Supabase Cloud (Auth + Postgres + Realtime + Storage)** | [`supabase/migrations/`](../supabase/migrations/) & `studio-web/.env.local` | 🟢 **Connected & Migrated** | Live Supabase project `my-radio-suite` (`ap-southeast-1`). All 3 SQL migrations (`001`, `002`, `003`) executed cleanly. RJ user (`radio.charu@gmail.com`) logged in via real Supabase Auth (`307 -> /admin/login` verified). |
+| **24/7 Cloud AutoDJ & Failover Engine** | [`autodj-clock.ts`](../studio-web/src/lib/autodj-clock.ts) & [`useHybridRadio.ts`](../studio-web/src/hooks/useHybridRadio.ts) | 🟢 **Verified Live** | **Magic Test 1 PASSED:** Live Mixxx (`LIVE ON AIR`) automatically switched to `CLOUD AUTODJ` when Mixxx stopped, playing 4 uploaded MP3s from Supabase Storage (`autodj-media` bucket, card-free 1 GB) with Virtual Live Clock sync. |
+| **Live AutoDJ Broadcast Console Deck** | [`AdminStudio.tsx`](../studio-web/src/components/AdminStudio.tsx) | 🟢 **Verified Live** | Shows live Now Playing, 1-second progress bar (`চলছে / বাকি / মোট`), `Up Next` card, `🎧 Monitor শুনুন`, `▶ Play Now`, `+ Next`, `⏭ Skip`, `🔄 Auto`, and `↑/↓` playlist reorder. |
+| **Browser Mic / Audio Card Studio** | [`BrowserMicRecorder.tsx`](../studio-web/src/components/BrowserMicRecorder.tsx) | 🟡 **Built (Needs Live Mic Test)** | Audio input device selector + live VU meter + `MediaRecorder` + preview + 1-click `Play Now` / `Up Next` / `Save`. UI verified live; actual microphone recording & upload test pending next session. |
+| **Cloudflare R2 Audio Storage** | [`r2.ts`](../studio-web/src/lib/r2.ts) & `/api/r2/*` | 🟡 **Code Ready (Deferred)** | Pre-built presigned PUT/DELETE API routes ready to auto-activate as soon as `R2_*` keys are added to `.env.local`. Deferred for now to remain 100% card-free during development. |
+| **Flutter Multi-Platform App** | [`mobile_app/`](../mobile_app/) | 🟡 **V1 Rebranded (Needs V2 Sync)** | Rebranded defaults to `Radio Friday` / `My Radio Suite`. Needs `flutter pub get` (SDK updated on host), Android `INTERNET` + `audio_service` lock-screen controls, and Phase 9E sync with Supabase Realtime + Cloud AutoDJ. |
 
 ---
 
-## Phase 8 Architecture (Unified White-Label 3-Service Docker Ecosystem)
+## 2. What Was Planned vs What Remains Open
 
-* **Multi-Container Compose Stack (`docker-compose.yml` & `server/docker-compose.yml` — project: `my-radio-suite`)**:
-  - `icecast`: Container `myradiosuite_icecast` (Port 8000), internal hostname `icecast` on `myradiosuite_network`. Dynamically injects `STATION_NAME`, `STATION_DESCRIPTION`, `STATION_LOCATION`, and credentials from `.env` via `envsubst`.
-  - `web_admin`: Container `myradiosuite_web_admin` (Port 3000 -> 80), `web/Dockerfile` with `nginx:alpine` base. Serves Listener Web App at `/`, RJ Dashboard at `/admin/`, and reverse proxies `/status-json.xsl` & `/live` directly to `http://icecast:8000`.
-  - `cloudflared`: Container `myradiosuite_tunnel` (`cloudflare/cloudflared:latest`), depends on `icecast` and `web_admin`, runs `tunnel --no-autoupdate run` with environment variable `TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}`.
-  - Portable bridge network `radio_net` (`myradiosuite_network`, `driver: bridge`) auto-created by Docker Compose on any fresh host.
-* **Nginx Configuration & Cache-Busting (`web/nginx.conf`)**:
-  - Reverse proxies `/status-json.xsl` with CORS headers (`Access-Control-Allow-Origin: *`).
-  - Reverse proxies `/live` with `proxy_buffering off;` and `proxy_read_timeout 86400s;` for live continuous audio streaming.
-  - Aggressive cache-busting headers (`Cache-Control: no-cache, no-store, must-revalidate`) preventing stale UI or CSS rollback.
-* **RJ Broadcaster Control Panel (`/admin/`)**:
-  - Full Caster.fm aesthetic with clean white cards, dark slate header (`#0d1527`), live connection credentials table, and responsive 2-column grid.
-  - Live ground-truth telemetry displaying ON/OFF AIR states, track titles, listener metrics, and bitrate in real-time.
-* **Quality Assurance**:
-  - `curl http://localhost:3000/` -> HTTP 200 OK.
-  - `curl http://localhost:3000/admin/` -> HTTP 200 OK.
-  - `curl http://localhost:3000/status-json.xsl` -> HTTP 200 OK with live track metadata.
-  - `curl http://localhost:8000/status-json.xsl` -> HTTP 200 OK.
-  - `flutter test` & `flutter analyze`: 3/3 tests passed, 0 lint issues.
+### Completed & Verified
+- [x] V1 3-Service Docker Ecosystem (`myradiosuite_icecast`, `myradiosuite_web_admin`, `myradiosuite_tunnel`) hardened & live-tested with Mixxx (`48000 Hz` WASAPI) + Android phone playback.
+- [x] Strategic decision documented: **Hybrid Self-Hosted Radio Kit (`My Radio Suite`)** instead of complex Multi-Tenant SaaS ([`BUSINESS_PLAN_AND_PRODUCT_STRATEGY.md`](./BUSINESS_PLAN_AND_PRODUCT_STRATEGY.md)).
+- [x] Master white-label refactoring (`My Radio Suite` product + `Radio Friday` pilot station + dynamic `.env` & Supabase branding).
+- [x] V2 Next.js 15.5.31 Studio (`studio-web/`) built with Hybrid Live ↔ Cloud AutoDJ, Live Broadcast Console Deck, Manual Queue (`Play Now` / `Up Next` / `Skip` / Reorder), Dual Cloud Storage (Card-Free Supabase Storage now + Cloudflare R2 ready), Realtime Shoutbox/Requests/Ticker, and Browser Mic Recorder.
+- [x] `docs/AGENT_RULES.md` Rule 4 enforced: Human Verification Gate before docs sync, commit, or push.
 
----
-
-## Completed Milestones
-- [x] Repository created and cloned locally.
-- [x] Antigravity IDE workspace initialized with AI Memory Kit.
-- [x] `server/.env.example` & `server/.env` configured with broadcast credentials and limits.
-- [x] `server/icecast/icecast.xml` created with Dhaka location, clean global CORS headers, and `/live` mountpoint.
-- [x] `server/icecast/Dockerfile` & `server/icecast/entrypoint.sh` created with lightweight Alpine base.
-- [x] `web/Dockerfile` & `web/nginx.conf` created for Dockerized Web App, RJ Panel, and reverse proxy.
-- [x] Root `docker-compose.yml` configured for 3-service unified stack (`icecast`, `web_admin`, `cloudflared`).
-- [x] Phase 4 Signal-Driven Listener Web App, PWA shell, PWA PNG icons, and Firebase hosting configuration verified and stable.
-- [x] Phase 5 Broadcaster Admin Control Panel (Caster.fm parity suite) implemented and accessible.
-- [x] Phase 6 Multi-Platform Adaptive Flutter Client implemented and verified on Mobile, Tablet, and Desktop.
-- [x] Phase 7 Cloudflare & Public Streaming Pipeline COMPLETED: Zero Trust tunnel container, dynamic token injection, and mobile cellular E2E streaming verified.
-- [x] Phase 8 Unified 3-Service Docker Ecosystem COMPLETED: Ready for 1-click 24/7 dedicated broadcast machine deployment.
-- [x] Audit Hardening (`v0.8.1`): Removed hardcoded secrets from `icecast.xml` via `envsubst` template rendering (`entrypoint.sh`), kept proven `ICECAST_BURST_SIZE=65535` (64KB) for reliable Android Chrome playback, updated `config.js` & `admin-config.js` for same-origin LAN/domain Nginx proxy routing, fixed RJ Admin Port (`8000`) & arrow rendering (`&rarr;`), deduplicated Nginx CORS headers (`proxy_hide_header`), and disabled localhost YP directory spam.
-- [x] Phase 9A Hybrid Self-Hosted Radio Kit Foundation (`v0.9.1`): Master white-label refactoring to **My Radio Suite** (default pilot station: **Radio Friday**), dynamic `.env` station identity injection in Icecast, portable `myradiosuite_network` bridge (`myradiosuite_*` containers), white-label Supabase SQL schema (`logo_url`, `primary_color`, `accent_color`), and full Memory Kit & Business Plan sync.
-- [x] Phase 9B & 9C Next.js Hybrid Studio (`v0.9.2`): Built `studio-web/` (Next.js 15.5.31 + TypeScript + Tailwind v4 + Supabase SSR + Cloudflare R2 SDK) with Hybrid `LIVE_ON_AIR` ↔ `CLOUD_AUTODJ` Virtual Live Clock engine, Live Scrolling Ticker, Realtime Shoutbox & Song Requests, Secure Supabase-Auth RJ Admin Studio (`/admin`), R2 Presigned Uploader & Show Scheduler, and verified 0-error `tsc` & `next build`.
+### Still Pending / Next Sessions & Research
+- [ ] **Manual Testing Pending:** Browser Mic Recorder live recording & upload test, Shoutbox/Song Request/Scrolling Ticker Realtime E2E test, White-Label Branding live update test, and Time-Based Show Scheduler test.
+- [ ] **Vercel 24/7 Cloud Deployment (Phase 9D):** Deploy `studio-web/` to Vercel Free Tier with Supabase env vars and run full external 4G/5G power-cut failover test.
+- [ ] **Deep Research & Build — Real-Time Browser Live RJ Mic (Mixxx-free):**
+  - *Option 1 (Zero-Docker Cloud Real-Time Mic):* **LiveKit Cloud Free** (5,000 participant-mins/mo, no card) WebRTC live audio room when Docker is off.
+  - *Option 2 (Unlimited Self-Hosted Live Mic):* **Docker WebDJ Bridge (`WebSocket → FFmpeg → Icecast /live`)** with Web Audio API Mic + Background Music ducking mixer.
+- [ ] **Advanced Broadcast Console Polish (Research & UX):** Crossfade between AutoDJ tracks, drag-and-drop playlist sorting, automatic station jingle insertion every N songs, audio loudness normalization, listener analytics history, and mobile-optimized RJ Console.
+- [ ] **Cloudflare R2 Production Upgrade:** Enable R2 (10 GB free, $0 egress) once ready for high listener volume (replacing 5 GB/mo Supabase Storage egress cap).
+- [ ] **Flutter Mobile App V2 Sync (Phase 9E):** `flutter pub get`, connect to Supabase Realtime & Cloud AutoDJ fallback, add `audio_service` lock-screen controls, build release APK/IPA.
+- [ ] **Commercial Turnkey Packaging (Phase 9E):** 1-click buyer onboarding wizard, VPS 1,000+ listener deployment script (`Hetzner`/`RackNerd`/`Oracle Free`), and Bangla/English buyer handbook.
 
 ---
 
-## Active Blockers & Known Issues
-- None. Ready for 1-click clone and deployment on dedicated 24/7 broadcast server.
+## 3. Critical Technical Facts (Never Forget!)
+1. **Icecast Burst Size:** Keep `ICECAST_BURST_SIZE=65535` (64 KB). Increasing to `131072` caused Android Chrome HTML5 `<audio>` to stall over chunked HTTP/1.1.
+2. **Mixxx on this Windows Host:** Realtek Audio uses **`48000 Hz`** with **`Windows WASAPI`** (`44100 Hz` gives `Invalid sample rate` error).
+3. **Free Cloud Hosting Reality:** No card-free cloud hosts 24/7 Docker Icecast (Render/Koyeb sleep & block port 8000; GCP has only 1 GB free egress). Only **Oracle Cloud Always Free** (requires card) or budget VPS ($12–$15/yr RackNerd / €4.5/mo Hetzner) hosts 24/7 Docker Icecast for 1,000+ listeners. Until then, **Vercel + Supabase (24/7 Cloud AutoDJ) + Local PC/Old Laptop Docker (Live Mixxx)** gives true $0 card-free 24/7 uptime.
+4. **Storage Egress Rule:** Supabase Storage Free Tier (1 GB storage / 5 GB monthly egress) is great for dev & testing without a card, but **Cloudflare R2** (10 GB / $0 egress — already wired in `studio-web/src/lib/r2.ts`) should be enabled before high-traffic public launch.

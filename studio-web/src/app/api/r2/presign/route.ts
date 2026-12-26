@@ -10,6 +10,8 @@ const ALLOWED_AUDIO_TYPES = new Set([
   'audio/ogg',
   'audio/wav',
   'audio/x-m4a',
+  'audio/webm',
+  'video/webm',
 ]);
 
 export async function POST(request: NextRequest) {

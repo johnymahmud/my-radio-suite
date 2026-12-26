@@ -67,18 +67,25 @@ All tables follow Supabase Postgres Best Practices (`uuid` primary keys, `timest
 - [x] **Tab 3 — Live Audience Control:** Real-time Shoutbox moderation (reply with `RJ` badge, pin, delete), Song Request queue (`Pending` → `Playing` → `Played` / `Rejected`), and **Live Scroll / Ticker Broadcast** control.
 - [x] **Tab 4 — Station Branding & Settings:** Edit station name, tagline, location, logo URL, theme colors, stream URLs, and AutoDJ toggle directly from `/admin`.
 
-### Phase 9D: Cloud Deployment & Live E2E Failover Test
-- [ ] Deploy `studio-web/` to **Vercel** (Free Tier).
-- [ ] Run **Electricity/Docker Failure Simulation Test**:
-  1. Start Mixxx → Verify `LIVE ON AIR` plays on phone.
-  2. Stop Docker (`docker compose stop icecast`) → Verify phone automatically switches to **Cloud AutoDJ (R2 MP3)** within 5 seconds without dropping the listener experience!
-  3. Restart Docker + Mixxx → Verify phone automatically returns to `LIVE ON AIR`!
-  4. Verify Shoutbox, Song Requests, and Live Ticker work in both Live and AutoDJ modes.
+### Phase 9C+: Broadcast Console Deck, Dual Storage & Browser Mic Studio — Built & Locally Verified ✅
+- [x] **Dual Cloud Storage (`002_supabase_storage_autodj_bucket.sql`):** Card-free Supabase Storage (`autodj-media`, 1 GB free) active by default; Cloudflare R2 (`r2.ts`, 10 GB free, $0 egress) pre-wired to auto-activate whenever `R2_*` env keys are added.
+- [x] **Live AutoDJ Broadcast Console Deck (`003_autodj_console_controls.sql`, `autodj-clock.ts`, `AdminStudio.tsx`):**
+  - Real-time Now Playing + 1-second progress bar (`চলছে / বাকি / মোট`) + `Up Next` card + `🎧 Studio Monitor`.
+  - Manual RJ controls synced globally via Supabase Realtime: `▶ Play Now`, `+ Next (Up Next)`, `⏭ Skip`, `🔄 Auto Loop`, and `↑/↓` playlist reorder.
+- [x] **Browser Mic & Audio Input Studio (`BrowserMicRecorder.tsx`):** Select local mic/USB audio interface, live VU level meter, record RJ talk breaks or solo podcasts, preview, and 1-click publish to `Play Now` / `Up Next` / Library (works 100% in cloud even when Docker is off).
 
-### Phase 9E: Flutter Sync & Turnkey Self-Hosted Product Packaging
-- [ ] Connect `mobile_app/` Flutter client to the same Supabase Realtime Shoutbox, Live Ticker, and Cloud R2 AutoDJ fallback.
-- [ ] Add Android `INTERNET` permission + `audio_service` lock-screen media controls.
-- [ ] Create 1-click buyer onboarding kit (`INSTALL_GUIDE.md`, `.env` generator script, VPS deployment guide for 1,000+ listeners).
+### Phase 9D: Full E2E Testing, Cloud Deployment & Real-Time Web-Mic Research (Next Sprint)
+- [ ] Run remaining live tests: Browser Mic Recording + Upload + Play Now, Realtime Shoutbox & RJ Moderation, Song Requests, Live Scrolling Ticker, White-Label Branding, and Time-Based Show Scheduler.
+- [ ] Deploy `studio-web/` to **Vercel Free Tier** (`https://my-radio-suite.vercel.app` or custom domain) with Supabase env vars.
+- [ ] Run full external **4G/5G Mobile Power-Cut Failover Test** (Vercel URL on phone → Live Mixxx → Stop Docker → Automatic Cloud AutoDJ takeover → Restart Mixxx → Return to Live).
+- [ ] **Research & Design — Real-Time Browser Live RJ Mic (Mixxx-free):**
+  - Evaluate & prototype **LiveKit Cloud Free** (5,000 participant-mins/mo, WebRTC live audio even when Docker is OFF) vs **Docker WebDJ Bridge** (`WebSocket → FFmpeg → Icecast /live`, unlimited hours when Docker/VPS is ON).
+- [ ] **Research & Design — Pro Broadcast Console Polish:** AutoDJ track crossfading, automatic station jingle insertion (every N songs), drag-and-drop playlist sorting, audio loudness normalization, listener history/analytics, and Cloudflare R2 migration when scaling beyond 5 GB/mo.
+
+### Phase 9E: Flutter Sync & Turnkey Commercial Radio Kit Packaging
+- [ ] Refresh Flutter SDK packages (`cd mobile_app && flutter pub get`), fix Android `INTERNET` permission + `audio_service` lock-screen background controls.
+- [ ] Connect `mobile_app/` Flutter client to Supabase Realtime (Shoutbox, Song Requests, Ticker) + Cloud AutoDJ fallback.
+- [ ] Package commercial **My Radio Suite** turnkey onboarding kit (`INSTALL_GUIDE.md`, `.env` setup wizard, and 1,000+ listener VPS guide for Hetzner/RackNerd/Oracle Cloud).
 
 ---
 

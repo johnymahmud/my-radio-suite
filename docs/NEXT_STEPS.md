@@ -1,54 +1,56 @@
-# My Radio Suite: Next Actionable Steps & Hybrid V2 Roadmap
+# My Radio Suite: Next Actionable Steps & Cold-Start Playbook
 
-## Current Milestone: Phase 9A Complete & White-Label Refactored ✅ (`feature/08-hybrid-cloud-radio-kit`)
-- **Product / Kit**: **My Radio Suite** | **Default Pilot Station**: **Radio Friday** (`রেডিও ফ্রাইডে`)
-- **V1 Live Engine**: White-label 3-service Docker ecosystem (`myradiosuite_icecast`, `myradiosuite_web_admin`, `myradiosuite_tunnel` on portable `myradiosuite_network`).
-- **V2 Hybrid Strategy & Schema**:
-  - Business Plan: [`docs/BUSINESS_PLAN_AND_PRODUCT_STRATEGY.md`](./BUSINESS_PLAN_AND_PRODUCT_STRATEGY.md)
-  - Technical Action Plan: [`docs/HYBRID_V2_ACTION_PLAN.md`](./HYBRID_V2_ACTION_PLAN.md)
-  - Database Migration: [`supabase/migrations/001_init_hybrid_radio_kit.sql`](../supabase/migrations/001_init_hybrid_radio_kit.sql)
-  - Cloud Env Template: [`studio-web/.env.example`](../studio-web/.env.example)
+> **Session Handoff Date:** 2026-12-27 | **Active Branch:** `feature/08-hybrid-cloud-radio-kit` | **Version:** `v0.9.3-studio-console-deck`  
+> **Reminder (`AGENT_RULES.md` Rule 4):** NEVER auto-sync docs, commit, or push without user testing & explicit approval!
 
 ---
 
-## Step-by-Step Action Plan (Immediate Next Steps)
+## 1. Cold-Start Commands (How to Resume in 30 Seconds Next Session)
 
-### Step 1: User Cloud Account Preparation (~10 minutes — Free Tier $0)
-1. **Supabase** ([supabase.com](https://supabase.com)):
-   - Create project `my-radio-suite` (Region: `ap-southeast-1` Singapore).
-   - Paste & run [`supabase/migrations/001_init_hybrid_radio_kit.sql`](../supabase/migrations/001_init_hybrid_radio_kit.sql) in **SQL Editor**.
-   - Create 1 RJ Admin account in **Authentication → Users**.
-   - Collect `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
-2. **Cloudflare R2** ([dash.cloudflare.com](https://dash.cloudflare.com)):
-   - Create bucket `my-radio-suite-media`, enable Public URL + CORS (`GET, PUT, HEAD`).
-   - Create API Token (Object Read & Write for `my-radio-suite-media`).
-   - Collect `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_BASE_URL`.
-3. **Vercel** ([vercel.com](https://vercel.com)):
-   - Sign in with GitHub (`johnymahmud`) for 1-click deployment of `studio-web/`.
+1. **Start V1 Live Docker Stack (Icecast + Nginx + Tunnel):**
+   ```powershell
+   docker compose up -d
+   ```
+   *(Containers: `myradiosuite_icecast` on `:8000`, `myradiosuite_web_admin` on `:3000`, `myradiosuite_tunnel` on `myradiosuite_network`.)*
 
-### Step 2: Phase 9B — Build Next.js + Tailwind Studio App (`studio-web/`)
-- Scaffold Next.js App Router (TypeScript + Tailwind CSS) in `studio-web/`.
-- Implement **Smart Hybrid Player** (`LIVE_ON_AIR` Icecast ↔ `CLOUD_AUTODJ` R2 Virtual Live Clock failover).
-- Build **Listener Page (`/`)**: Live/AutoDJ player, Live Scrolling Announcement Ticker, Realtime Shoutbox Chat, and Song Request Form.
+2. **Start V2 Next.js Hybrid Studio App (`studio-web/` on `:3001`):**
+   ```powershell
+   npm run dev --prefix studio-web
+   ```
+   - **V2 Listener Web App:** `http://localhost:3001/`
+   - **V2 RJ Admin Control Room:** `http://localhost:3001/admin` *(Login via Supabase Auth: `radio.charu@gmail.com`)*
+   - **V1 Legacy Player / Admin:** `http://localhost:3000/` & `http://localhost:3000/admin/`
 
-### Step 3: Phase 9C — Build Secure RJ Admin Control Room (`/admin`)
-- Supabase Auth protected login (no hardcoded JS passkeys).
-- Mixxx/BUTT Live Console + Dual Telemetry.
-- Cloudflare R2 MP3/Podcast Uploader + AutoDJ Playlist & Show Scheduler.
-- Live Shoutbox Moderation (`RJ` replies, pin/delete), Song Request Queue, and Instant Live Scrolling Ticker Broadcast.
-
-### Step 4: Phase 9D — Deploy to Vercel & Run Power-Cut Failover E2E Test
-- Deploy `studio-web/` to Vercel with env variables.
-- Test live Mixxx → Stop Docker → Automatic 24/7 Cloud AutoDJ takeover → Restart Mixxx → Automatic return to Live!
-
-### Step 5: Phase 9E — Flutter Sync & Commercial Radio Kit Packaging
-- Sync `mobile_app/` Flutter app with Supabase Realtime & R2 Cloud AutoDJ + Android background playback (`audio_service`).
-- Package 1-click buyer onboarding & VPS 1,000-listener scaling handbook.
+3. **Live Mixxx Setup (Windows Realtek Host):**
+   - Sound Hardware: `Windows WASAPI`, **`48000 Hz`**, Main: `Speakers (Realtek High Definition Audio)`.
+   - Live Broadcasting: `Icecast 2`, Host `localhost`, Port `8000`, Mount `/live`, User `source`, Password from `.env`. Press `Ctrl + L`.
 
 ---
 
-## Quick Reference: Current V1 Local Verification Endpoints
-- **Listener Web Player (V1)**: `http://localhost:3000` (LAN: `http://192.168.0.100:3000`)
-- **RJ Broadcaster Control Room (V1)**: `http://localhost:3000/admin/`
-- **Icecast Direct Stream**: `http://localhost:8000/live`
-- **Icecast JSON Telemetry**: `http://localhost:3000/status-json.xsl`
+## 2. Immediate Pending Tasks for Next Session
+
+### A. Pending Git Commit (Awaiting User Approval)
+At the end of the 2026-12-27 session, the following uncommitted files are ready for review and commit on `feature/08-hybrid-cloud-radio-kit`:
+- `docs/AGENT_RULES.md` (Rule 4 Human Verification Gate)
+- `supabase/migrations/003_autodj_console_controls.sql` (already executed on Supabase!)
+- `studio-web/` Phase 9C+ Console Deck + `BrowserMicRecorder.tsx` + `ListenerStudio.tsx` progress bar
+- Synced Memory Kit docs (`CURRENT_STATE.md`, `PROJECT_LOG.md`, `HYBRID_V2_ACTION_PLAN.md`, `NEXT_STEPS.md`, `README.md`)
+
+### B. Remaining Local E2E Tests (Before Vercel Deployment)
+1. **Browser Mic Studio Test:** Select microphone in `/admin` → `২৪/৭ Cloud AutoDJ` → Record 10s voice break → Click `▶ এখনই অন-এয়ার (Play Now)` → Verify listeners hear it!
+2. **Realtime Audience Tests:** Test Shoutbox Chat + RJ Reply + Pin/Delete, Song Request Queue, and Live Scrolling Announcement Ticker broadcast.
+3. **White-Label Branding & Scheduler Tests:** Edit station tagline/colors in Tab 4 and test a time-based scheduled show in `Asia/Dhaka` timezone.
+
+### C. Next Feature & Research Tracks (Pick Priority Together Next Session)
+1. **Track 1 — Vercel 24/7 Cloud Deployment (Phase 9D):**
+   - Connect `johnymahmud/my-radio-suite` (`studio-web/` root dir) to Vercel Free Tier.
+   - Add Supabase env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) + public Cloudflare Tunnel stream URL.
+   - Verify 24/7 playback on mobile 4G/5G even when local PC/Docker is completely powered off!
+2. **Track 2 — Real-Time Browser Live RJ Mic Research & Prototype:**
+   - **Zero-Docker Cloud Option:** **LiveKit Cloud Free** (5,000 participant-mins/mo, WebRTC real-time live audio directly from browser mic even with Docker OFF).
+   - **Unlimited Self-Hosted Option:** **Docker WebDJ Bridge (`WebSocket → FFmpeg → Icecast /live`)** with Web Audio API Mic + Music ducking mixer (runs on local PC or $12–$15/yr VPS).
+3. **Track 3 — Pro Broadcast Console Upgrades:**
+   - Smooth audio crossfade between AutoDJ tracks, auto-jingle insertion every N songs, drag-and-drop playlist ordering, loudness normalization, and mobile RJ Console UX.
+4. **Track 4 — Cloudflare R2 Scaling + Flutter V2 App (Phase 9E):**
+   - Enable Cloudflare R2 (`10 GB free, $0 egress`) when moving to high listener traffic.
+   - Refresh `mobile_app/` (`flutter pub get`), sync Flutter client with Supabase Realtime + Cloud AutoDJ, add `audio_service` lock-screen media controls, and package commercial **My Radio Suite** buyer kit.

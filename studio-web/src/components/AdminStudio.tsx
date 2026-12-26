@@ -5,24 +5,36 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   AlertTriangle,
+  ArrowDown,
+  ArrowUp,
   CalendarClock,
   Check,
   Copy,
   Disc3,
   ExternalLink,
+  Headphones,
+  ListPlus,
+  Loader2,
   LogOut,
   Megaphone,
   MessageSquare,
   Mic,
   Music2,
   Palette,
+  Pause,
   Pin,
+  Play,
   Radio,
+  RotateCcw,
   Send,
   ShieldCheck,
+  SkipForward,
   Trash2,
   UploadCloud,
+  X,
 } from 'lucide-react';
+import { BrowserMicRecorder, type RecorderPublishAction } from '@/components/BrowserMicRecorder';
+import { useHybridRadio } from '@/hooks/useHybridRadio';
 import { formatDuration } from '@/lib/autodj-clock';
 import { SUITE_NAME } from '@/lib/defaults';
 import { getSupabaseBrowserClient, isSupabaseConfigured } from '@/lib/supabase/client';
@@ -98,10 +110,13 @@ export function AdminStudio({
   const [schedules, setSchedules] = useState<AutoDjSchedule[]>(initialSchedules);
   const [messages, setMessages] = useState<ShoutboxMessage[]>(initialMessages);
   const [requests, setRequests] = useState<SongRequest[]>(initialRequests);
-  const [telemetry, setTelemetry] = useState<IcecastTelemetry>(INITIAL_TELEMETRY);
   const [uptimeStr, setUptimeStr] = useState('--:--:--');
   const [toast, setToast] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  // Unified Hybrid Radio Console State (Live Icecast + 24/7 Cloud AutoDJ + 1s progress tick + Studio Monitor)
+  const radio = useHybridRadio(settings, tracks, schedules);
+  const telemetry = radio.telemetry;
 
   // Upload / Add track state
   const [uploadTitle, setUploadTitle] = useState('');
@@ -128,24 +143,6 @@ export function AdminStudio({
     setTimeout(() => setToast(null), 3000);
   };
 
-  // Poll Live Icecast Telemetry
-  useEffect(() => {
-    const fetchStatus = async () => {
-      try {
-        const url = encodeURIComponent(settings.live_status_url || 'http://localhost:8000/status-json.xsl');
-        const res = await fetch(`/api/icecast-status?url=${url}`, { cache: 'no-store' });
-        if (!res.ok) return;
-        const data: IcecastTelemetry = await res.json();
-        setTelemetry(data);
-      } catch {
-        setTelemetry(INITIAL_TELEMETRY);
-      }
-    };
-    fetchStatus();
-    const timer = setInterval(fetchStatus, 2500);
-    return () => clearInterval(timer);
-  }, [settings.live_status_url]);
-
   // Live Uptime Counter
   useEffect(() => {
     if (!telemetry.isLiveOnAir || !telemetry.streamStartIso) {
@@ -167,13 +164,18 @@ export function AdminStudio({
     return () => clearInterval(timer);
   }, [telemetry.isLiveOnAir, telemetry.streamStartIso]);
 
-  // Realtime Subscription for Audience Chat & Song Requests
+  // Realtime Subscription for Settings, Audience Chat & Song Requests
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
 
     const channel = supabase
       .channel('my-radio-suite-admin')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'station_settings' }, (payload) => {
+        if (payload.new && typeof payload.new === 'object') {
+          setSettings((prev) => ({ ...prev, ...(payload.new as StationSettings) }));
+        }
+      })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'shoutbox_messages' }, async () => {
         const { data } = await supabase
           .from('shoutbox_messages')
@@ -218,7 +220,11 @@ export function AdminStudio({
     if (supabase) {
       const { error } = await supabase.from('station_settings').update(patch).eq('id', 1);
       if (error) {
-        showToast(`সেভ ব্যর্থ: ${error.message}`);
+        if (error.message.includes('manual_track_id') || error.message.includes('next_track_id')) {
+          showToast('আগে Supabase SQL Editor-এ 003_autodj_console_controls.sql রান করুন!');
+        } else {
+          showToast(`সেভ ব্যর্থ: ${error.message}`);
+        }
       } else {
         showToast(successMsg);
       }
@@ -228,6 +234,180 @@ export function AdminStudio({
     setSavingSettings(false);
   };
 
+  // --- RJ Console Live Deck Controls (Play Now, Queue Up Next, Skip, Auto Loop, Reorder) ---
+  const handlePlayTrackNow = async (track: AutoDjTrack) => {
+    await handleSaveSettings(
+      {
+        autodj_enabled: true,
+        manual_track_id: track.id,
+        manual_started_at: new Date().toISOString(),
+        next_track_id: settings.next_track_id === track.id ? null : settings.next_track_id ?? null,
+      },
+      `▶ এখনই অন-এয়ারে চলছে: ${track.title}`
+    );
+  };
+
+  const handleQueueUpNext = async (track: AutoDjTrack) => {
+    // Anchor currently playing track seamlessly so listeners don't experience any jump
+    const current = radio.activeAutoDj;
+    const patch: Partial<StationSettings> = {
+      next_track_id: track.id,
+    };
+    if (current && current.source !== 'manual_override') {
+      patch.manual_track_id = current.track.id;
+      patch.manual_started_at = new Date(Date.now() - current.offsetSeconds * 1000).toISOString();
+    }
+    await handleSaveSettings(patch, `⏭ পরবর্তী কিউতে (Up Next) বসানো হয়েছে: ${track.title}`);
+  };
+
+  const handleClearUpNext = async () => {
+    await handleSaveSettings({ next_track_id: null }, 'ম্যানুয়াল Up Next কিউ ক্লিয়ার করা হয়েছে।');
+  };
+
+  const handleSkipNext = async () => {
+    const nextTrack = radio.upNextAutoDj?.track;
+    if (!nextTrack) {
+      showToast('পরবর্তী কোনো অ্যাক্টিভ ট্র্যাক নেই।');
+      return;
+    }
+    await handleSaveSettings(
+      {
+        autodj_enabled: true,
+        manual_track_id: nextTrack.id,
+        manual_started_at: new Date().toISOString(),
+        next_track_id: null,
+      },
+      `⏭ স্কিপ করে চালু হলো: ${nextTrack.title}`
+    );
+  };
+
+  const handleReturnToAutoLoop = async () => {
+    await handleSaveSettings(
+      {
+        manual_track_id: null,
+        manual_started_at: null,
+        next_track_id: null,
+      },
+      '🔄 ২৪/৭ অটো লুপ শিডিউলে ফিরে গেছে।'
+    );
+  };
+
+  const handleMoveTrack = async (index: number, direction: -1 | 1) => {
+    const targetIdx = index + direction;
+    if (targetIdx < 0 || targetIdx >= tracks.length) return;
+
+    const reordered = [...tracks];
+    const [moved] = reordered.splice(index, 1);
+    reordered.splice(targetIdx, 0, moved);
+
+    const updated = reordered.map((t, i) => ({ ...t, sort_order: i }));
+    setTracks(updated);
+
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      await Promise.all(
+        updated.map((t) => supabase.from('autodj_tracks').update({ sort_order: t.sort_order }).eq('id', t.id))
+      );
+      showToast('প্লেলিস্ট অর্ডার আপডেট হয়েছে!');
+    }
+  };
+
+  // Shared Audio Upload Core (used by both File Uploader & Browser Mic Recorder)
+  const uploadAudioAndInsertTrack = async (params: {
+    file: File;
+    title: string;
+    artist: string;
+    category: TrackCategory;
+    durationSeconds: number;
+  }): Promise<{ track: AutoDjTrack; providerLabel: string }> => {
+    const supabase = getSupabaseBrowserClient();
+    let storageKey = '';
+    let publicUrl = '';
+    let providerLabel = 'Cloudflare R2';
+
+    if (r2Configured) {
+      const presignRes = await fetch('/api/r2/presign', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          filename: params.file.name,
+          contentType: params.file.type || 'audio/mpeg',
+        }),
+      });
+      const presignData = await presignRes.json();
+      if (!presignRes.ok) {
+        throw new Error(presignData.error || 'R2 Presign failed');
+      }
+
+      const putRes = await fetch(presignData.uploadUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': params.file.type || 'audio/mpeg' },
+        body: params.file,
+      });
+      if (!putRes.ok) {
+        throw new Error(`R2 upload failed (HTTP ${putRes.status}). Check R2 bucket CORS for PUT.`);
+      }
+
+      storageKey = presignData.r2Key;
+      publicUrl = presignData.publicUrl;
+    } else if (supabase) {
+      providerLabel = 'Supabase Storage';
+      const sanitized = params.file.name
+        .toLowerCase()
+        .replace(/[^a-z0-9.\-_]+/g, '-')
+        .replace(/-+/g, '-')
+        .slice(0, 80);
+      const objectPath = `tracks/${Date.now()}-${sanitized || 'track.mp3'}`;
+
+      const { error: uploadErr } = await supabase.storage
+        .from('autodj-media')
+        .upload(objectPath, params.file, {
+          contentType: params.file.type || 'audio/mpeg',
+          upsert: false,
+        });
+
+      if (uploadErr) {
+        throw new Error(
+          `Supabase Storage আপলোড এরর: ${uploadErr.message} (আগে SQL Editor-এ 002 ও 003 মাইগ্রেশন রান করুন)`
+        );
+      }
+
+      const { data: urlData } = supabase.storage.from('autodj-media').getPublicUrl(objectPath);
+      storageKey = `supabase:${objectPath}`;
+      publicUrl = urlData.publicUrl;
+    } else {
+      throw new Error('আগে studio-web/.env.local-এ Supabase বা Cloudflare R2 কী সেট করুন।');
+    }
+
+    const trackPayload = {
+      title: params.title,
+      artist: params.artist,
+      category: params.category,
+      r2_key: storageKey,
+      public_url: publicUrl,
+      duration_seconds: params.durationSeconds,
+      file_size_bytes: params.file.size,
+      is_active: true,
+      sort_order: tracks.length,
+    };
+
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('autodj_tracks')
+        .insert(trackPayload)
+        .select()
+        .single();
+      if (error) throw new Error(error.message);
+      const created = data as AutoDjTrack;
+      setTracks((prev) => [...prev, created]);
+      return { track: created, providerLabel };
+    }
+
+    const localTrack: AutoDjTrack = { id: `local-${Date.now()}`, ...trackPayload };
+    setTracks((prev) => [...prev, localTrack]);
+    return { track: localTrack, providerLabel };
+  };
+
   const handleMediaFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -235,93 +415,13 @@ export function AdminStudio({
     setUploading(true);
     try {
       const durationSec = await readAudioDuration(file);
-      const supabase = getSupabaseBrowserClient();
-
-      let storageKey = '';
-      let publicUrl = '';
-      let providerLabel = 'Cloudflare R2';
-
-      if (r2Configured) {
-        // Primary High-Scale Engine: Direct browser upload to Cloudflare R2 ($0 egress)
-        const presignRes = await fetch('/api/r2/presign', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            filename: file.name,
-            contentType: file.type || 'audio/mpeg',
-          }),
-        });
-
-        const presignData = await presignRes.json();
-        if (!presignRes.ok) {
-          throw new Error(presignData.error || 'R2 Presign failed');
-        }
-
-        const putRes = await fetch(presignData.uploadUrl, {
-          method: 'PUT',
-          headers: { 'Content-Type': file.type || 'audio/mpeg' },
-          body: file,
-        });
-
-        if (!putRes.ok) {
-          throw new Error(`R2 upload failed (HTTP ${putRes.status}). Check R2 bucket CORS for PUT.`);
-        }
-
-        storageKey = presignData.r2Key;
-        publicUrl = presignData.publicUrl;
-      } else if (supabase) {
-        // Card-Free Starter Engine: Upload to Supabase Storage ('autodj-media' public bucket)
-        providerLabel = 'Supabase Storage';
-        const sanitized = file.name
-          .toLowerCase()
-          .replace(/[^a-z0-9.\-_]+/g, '-')
-          .replace(/-+/g, '-')
-          .slice(0, 80);
-        const objectPath = `tracks/${Date.now()}-${sanitized || 'track.mp3'}`;
-
-        const { error: uploadErr } = await supabase.storage
-          .from('autodj-media')
-          .upload(objectPath, file, {
-            contentType: file.type || 'audio/mpeg',
-            upsert: false,
-          });
-
-        if (uploadErr) {
-          throw new Error(
-            `Supabase Storage আপলোড এরর: ${uploadErr.message} (আগে SQL Editor-এ 002_supabase_storage_autodj_bucket.sql রান করুন)`
-          );
-        }
-
-        const { data: urlData } = supabase.storage.from('autodj-media').getPublicUrl(objectPath);
-        storageKey = `supabase:${objectPath}`;
-        publicUrl = urlData.publicUrl;
-      } else {
-        throw new Error('আগে studio-web/.env.local-এ Supabase বা Cloudflare R2 কী সেট করুন।');
-      }
-
-      const trackPayload = {
+      const { providerLabel } = await uploadAudioAndInsertTrack({
+        file,
         title: uploadTitle.trim() || file.name.replace(/\.[^.]+$/, ''),
         artist: uploadArtist.trim() || settings.station_name_en,
         category: uploadCategory,
-        r2_key: storageKey,
-        public_url: publicUrl,
-        duration_seconds: durationSec,
-        file_size_bytes: file.size,
-        is_active: true,
-        sort_order: tracks.length,
-      };
-
-      if (supabase) {
-        const { data, error } = await supabase
-          .from('autodj_tracks')
-          .insert(trackPayload)
-          .select()
-          .single();
-        if (error) throw new Error(error.message);
-        if (data) setTracks((prev) => [...prev, data as AutoDjTrack]);
-      } else {
-        setTracks((prev) => [...prev, { id: `local-${Date.now()}`, ...trackPayload }]);
-      }
+        durationSeconds: durationSec,
+      });
 
       setUploadTitle('');
       setUploadArtist('');
@@ -331,6 +431,24 @@ export function AdminStudio({
     } finally {
       setUploading(false);
       e.target.value = '';
+    }
+  };
+
+  const handlePublishMicRecording = async (params: {
+    file: File;
+    title: string;
+    artist: string;
+    category: TrackCategory;
+    durationSeconds: number;
+    action: RecorderPublishAction;
+  }) => {
+    const { track, providerLabel } = await uploadAudioAndInsertTrack(params);
+    if (params.action === 'play_now') {
+      await handlePlayTrackNow(track);
+    } else if (params.action === 'queue_next') {
+      await handleQueueUpNext(track);
+    } else {
+      showToast(`ভয়েস/পডকাস্ট ${providerLabel}-এ সেভ হয়েছে!`);
     }
   };
 
@@ -754,6 +872,154 @@ export function AdminStudio({
         {/* TAB 2: CLOUD AUTODJ & R2 MEDIA LIBRARY */}
         {tab === 'autodj' && (
           <div className="flex flex-col gap-6">
+            {/* LIVE AUTODJ BROADCAST CONSOLE DECK */}
+            <section className="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-5 text-white shadow-xl">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                {/* Now Playing + Live Progress Bar */}
+                <div className="min-w-[260px] flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
+                        radio.mode === 'LIVE_ON_AIR'
+                          ? 'bg-emerald-500/25 text-emerald-300'
+                          : radio.mode === 'CLOUD_AUTODJ'
+                            ? 'bg-amber-500/25 text-amber-200'
+                            : 'bg-slate-800 text-slate-400'
+                      }`}
+                    >
+                      <span
+                        className={`h-2 w-2 rounded-full ${
+                          radio.mode === 'LIVE_ON_AIR'
+                            ? 'animate-pulse bg-emerald-400'
+                            : radio.mode === 'CLOUD_AUTODJ'
+                              ? 'animate-pulse bg-amber-400'
+                              : 'bg-slate-500'
+                        }`}
+                      />
+                      {radio.mode === 'LIVE_ON_AIR'
+                        ? 'Mixxx Live On Air (Overrides AutoDJ)'
+                        : radio.activeAutoDj?.source === 'manual_override'
+                          ? 'Cloud AutoDJ • RJ Manual Control'
+                          : radio.activeAutoDj?.source === 'scheduled_show'
+                            ? `Scheduled Show: ${radio.activeAutoDj.scheduleTitle}`
+                            : radio.mode === 'CLOUD_AUTODJ'
+                              ? 'Cloud AutoDJ • 24/7 Virtual Loop'
+                              : 'Studio Offline'}
+                    </span>
+                  </div>
+
+                  <h2 className="mt-2.5 text-xl font-bold text-white sm:text-2xl">
+                    {radio.nowPlayingTitle}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-300">{radio.nowPlayingSubtitle}</p>
+
+                  {/* Live 1-second Progress Bar */}
+                  {radio.mode === 'CLOUD_AUTODJ' && radio.activeAutoDj && (
+                    <div className="mt-4">
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-1000"
+                          style={{ width: `${radio.activeAutoDj.progressPercent}%` }}
+                        />
+                      </div>
+                      <div className="mt-1.5 flex items-center justify-between font-mono text-xs text-slate-300">
+                        <span>চলছে: {formatDuration(radio.activeAutoDj.offsetSeconds)}</span>
+                        <span className="text-amber-300">
+                          বাকি: -{formatDuration(radio.activeAutoDj.remainingSeconds)}
+                        </span>
+                        <span>মোট: {formatDuration(radio.activeAutoDj.track.duration_seconds)}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Up Next Card + Master Console Controls */}
+                <div className="flex w-full flex-col gap-3 lg:w-80">
+                  <div className="rounded-xl border border-slate-700/80 bg-slate-900/90 p-3.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold tracking-wider text-amber-300 uppercase">
+                        Up Next (পরবর্তী ট্র্যাক)
+                      </span>
+                      {radio.upNextAutoDj?.source === 'manual_queue' && (
+                        <button
+                          type="button"
+                          onClick={handleClearUpNext}
+                          className="inline-flex items-center gap-0.5 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-slate-700"
+                        >
+                          <X className="h-3 w-3" /> Clear
+                        </button>
+                      )}
+                    </div>
+                    {radio.upNextAutoDj ? (
+                      <div className="mt-1.5">
+                        <p className="truncate text-sm font-bold text-white">
+                          {radio.upNextAutoDj.track.title}
+                        </p>
+                        <p className="text-xs text-slate-400">
+                          {radio.upNextAutoDj.track.artist} •{' '}
+                          {formatDuration(radio.upNextAutoDj.track.duration_seconds)}
+                          {radio.upNextAutoDj.source === 'manual_queue' ? ' • RJ Queued' : ''}
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="mt-1 text-xs text-slate-400">কোনো পরবর্তী ট্র্যাক নেই</p>
+                    )}
+                  </div>
+
+                  {/* Console Action Buttons */}
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={radio.togglePlay}
+                      className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold shadow transition ${
+                        radio.isPlaying
+                          ? 'bg-emerald-600 text-white hover:bg-emerald-500'
+                          : 'bg-white text-slate-900 hover:bg-slate-100'
+                      }`}
+                    >
+                      {radio.isBuffering ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : radio.isPlaying ? (
+                        <Pause className="h-4 w-4" />
+                      ) : (
+                        <Headphones className="h-4 w-4" />
+                      )}
+                      <span>{radio.isPlaying ? 'Monitor বন্ধ' : '🎧 Monitor শুনুন'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleSkipNext}
+                      disabled={radio.mode === 'LIVE_ON_AIR' || !radio.upNextAutoDj}
+                      title="পরবর্তী গানে স্কিপ করুন"
+                      className="inline-flex items-center gap-1 rounded-xl bg-amber-500 px-3 py-2 text-xs font-bold text-slate-950 transition hover:bg-amber-400 disabled:opacity-40"
+                    >
+                      <SkipForward className="h-4 w-4" />
+                      <span>Skip</span>
+                    </button>
+
+                    {(settings.manual_track_id || settings.next_track_id) && (
+                      <button
+                        type="button"
+                        onClick={handleReturnToAutoLoop}
+                        title="ম্যানুয়াল কন্ট্রোল রিসেট করে অটো লুপে ফিরুন"
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800 px-2.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        <span>Auto</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* BROWSER MIC & AUDIO INPUT STUDIO (Instant RJ Talk / Solo Podcast) */}
+            <BrowserMicRecorder
+              stationName={settings.station_name_en}
+              onPublishRecording={handlePublishMicRecording}
+            />
+
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               {/* Upload to Cloudflare R2 */}
               <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -990,53 +1256,125 @@ export function AdminStudio({
                   <table className="w-full text-left text-sm">
                     <thead className="border-b border-slate-200 text-xs text-slate-500 uppercase">
                       <tr>
+                        <th className="py-2 pr-3">#</th>
                         <th className="py-2 pr-3">ট্র্যাক</th>
                         <th className="py-2 pr-3">ক্যাটাগরি</th>
                         <th className="py-2 pr-3">দৈর্ঘ্য</th>
                         <th className="py-2 pr-3">অবস্থা</th>
-                        <th className="py-2 text-right">অ্যাকশন</th>
+                        <th className="py-2 text-right">স্টুডিও কন্ট্রোল</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {tracks.map((t) => (
-                        <tr key={t.id}>
-                          <td className="py-2.5 pr-3">
-                            <p className="font-semibold text-slate-900">{t.title}</p>
-                            <p className="text-xs text-slate-500">{t.artist}</p>
-                          </td>
-                          <td className="py-2.5 pr-3">
-                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-                              {t.category}
-                            </span>
-                          </td>
-                          <td className="py-2.5 pr-3 font-mono text-xs text-slate-600">
-                            {formatDuration(t.duration_seconds)}
-                          </td>
-                          <td className="py-2.5 pr-3">
-                            <button
-                              type="button"
-                              onClick={() => handleToggleTrack(t)}
-                              className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                                t.is_active
-                                  ? 'bg-emerald-100 text-emerald-700'
-                                  : 'bg-slate-200 text-slate-500'
-                              }`}
-                            >
-                              {t.is_active ? 'Active' : 'Paused'}
-                            </button>
-                          </td>
-                          <td className="py-2.5 text-right">
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteTrack(t)}
-                              className="rounded p-1.5 text-rose-600 hover:bg-rose-50"
-                              title="ডিলিট করুন"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
+                      {tracks.map((t, index) => {
+                        const isCurrentlyPlaying =
+                          radio.mode === 'CLOUD_AUTODJ' && radio.activeAutoDj?.track.id === t.id;
+                        const isQueuedNext = radio.upNextAutoDj?.track.id === t.id;
+
+                        return (
+                          <tr
+                            key={t.id}
+                            className={
+                              isCurrentlyPlaying
+                                ? 'bg-emerald-50/80'
+                                : isQueuedNext
+                                  ? 'bg-amber-50/50'
+                                  : ''
+                            }
+                          >
+                            <td className="py-2.5 pr-2">
+                              <div className="flex items-center gap-0.5">
+                                <button
+                                  type="button"
+                                  disabled={index === 0}
+                                  onClick={() => handleMoveTrack(index, -1)}
+                                  className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30"
+                                  title="উপরে তুলুন"
+                                >
+                                  <ArrowUp className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={index === tracks.length - 1}
+                                  onClick={() => handleMoveTrack(index, 1)}
+                                  className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30"
+                                  title="নিচে নামান"
+                                >
+                                  <ArrowDown className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            </td>
+                            <td className="py-2.5 pr-3">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <p className="font-semibold text-slate-900">{t.title}</p>
+                                {isCurrentlyPlaying && (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                                    ▶ ON AIR
+                                  </span>
+                                )}
+                                {!isCurrentlyPlaying && isQueuedNext && (
+                                  <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white">
+                                    UP NEXT
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-xs text-slate-500">{t.artist}</p>
+                            </td>
+                            <td className="py-2.5 pr-3">
+                              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                                {t.category}
+                              </span>
+                            </td>
+                            <td className="py-2.5 pr-3 font-mono text-xs text-slate-600">
+                              {formatDuration(t.duration_seconds)}
+                            </td>
+                            <td className="py-2.5 pr-3">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleTrack(t)}
+                                className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                                  t.is_active
+                                    ? 'bg-emerald-100 text-emerald-700'
+                                    : 'bg-slate-200 text-slate-500'
+                                }`}
+                              >
+                                {t.is_active ? 'Active' : 'Paused'}
+                              </button>
+                            </td>
+                            <td className="py-2.5 text-right">
+                              <div className="inline-flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => handlePlayTrackNow(t)}
+                                  disabled={radio.mode === 'LIVE_ON_AIR'}
+                                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-emerald-500 disabled:opacity-40"
+                                  title="এখনই সব শ্রোতাকে এই গান শোনান"
+                                >
+                                  <Play className="h-3 w-3 fill-current" />
+                                  <span>Play Now</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleQueueUpNext(t)}
+                                  disabled={radio.mode === 'LIVE_ON_AIR'}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-bold text-amber-800 hover:bg-amber-100 disabled:opacity-40"
+                                  title="পরবর্তী কিউতে (Up Next) যুক্ত করুন"
+                                >
+                                  <ListPlus className="h-3.5 w-3.5" />
+                                  <span>Next</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteTrack(t)}
+                                  className="rounded p-1.5 text-rose-600 hover:bg-rose-50"
+                                  title="ডিলিট করুন"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>

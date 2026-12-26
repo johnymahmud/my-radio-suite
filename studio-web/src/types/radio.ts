@@ -18,6 +18,9 @@ export interface StationSettings {
   ticker_text: string;
   facebook_url: string;
   youtube_url: string;
+  manual_track_id?: string | null;
+  manual_started_at?: string | null;
+  next_track_id?: string | null;
   updated_at?: string;
 }
 
@@ -89,6 +92,19 @@ export type BroadcastMode = 'LIVE_ON_AIR' | 'CLOUD_AUTODJ' | 'OFFLINE';
 export interface ActiveAutoDjSelection {
   track: AutoDjTrack;
   offsetSeconds: number;
-  source: 'scheduled_show' | 'playlist_loop';
+  remainingSeconds: number;
+  progressPercent: number;
+  source: 'manual_override' | 'scheduled_show' | 'playlist_loop';
   scheduleTitle?: string;
+  playSessionKey: string;
+}
+
+export interface UpNextSelection {
+  track: AutoDjTrack;
+  source: 'manual_queue' | 'playlist_loop';
+}
+
+export interface ResolvedAutoDjState {
+  current: ActiveAutoDjSelection | null;
+  upNext: UpNextSelection | null;
 }

@@ -4,6 +4,34 @@ All architectural decisions, major implementation milestones, and key sessions a
 
 ---
 
+### [2026-12-27] - Phase 9C+: Live Broadcast Console Deck, Manual Queue, Browser Mic Studio & Rule 4 Gate (`v0.9.3`)
+- **Branch**: `feature/08-hybrid-cloud-radio-kit`
+- **Author**: Antigravity Assistant & Product Owner
+- **Context & User-Driven Enhancements**:
+  - Live **Magic Test 1 (Mixxx Live ↔ 24/7 Cloud AutoDJ Failover)** passed cleanly using 4 Bengali MP3s uploaded to card-free **Supabase Storage (`autodj-media`)**.
+  - User identified two essential studio-grade needs: (1) RJ Console must show real-time Now Playing, ticking progress bar, Up Next track, and manual `Play Now` / `Up Next` / `Skip` / Reorder controls; (2) RJ should be able to select any microphone / USB audio card right from the web console to record & broadcast RJ talk breaks or solo podcasts even when Mixxx/Docker is offline.
+  - User established mandatory **Rule 4 (Human Verification Gate)** in `docs/AGENT_RULES.md`: never auto-sync Markdown docs, commit, or push without user testing & explicit approval.
+- **Action Items Completed**:
+  1. **Database Migration (`supabase/migrations/003_autodj_console_controls.sql`)**:
+     - Added `manual_track_id`, `manual_started_at`, `next_track_id` to `station_settings` (replicated via Supabase Realtime to all listeners in <1s).
+     - Added `audio/webm` and `video/webm` to `autodj-media` bucket MIME allowlist for browser `MediaRecorder` uploads.
+  2. **Deterministic Manual Queue & Virtual Live Clock (`studio-web/src/lib/autodj-clock.ts`, `useHybridRadio.ts`)**:
+     - Upgraded to `resolveAutoDjState()` returning both `current` (with `offsetSeconds`, `remainingSeconds`, `progressPercent`, `playSessionKey`) and `upNext`.
+     - Chained `manual_track_id` → `next_track_id` → Scheduled Shows → 24/7 Virtual Live Clock loop so even if RJ closes the browser tab, queued tracks transition seamlessly with $0 server cost.
+     - Anchoring current track cleanly when queueing `+ Up Next` prevents any playback jump for listeners.
+  3. **Live Broadcast Console Deck (`studio-web/src/components/AdminStudio.tsx`)**:
+     - Added dark broadcast deck showing Now Playing, 1-second progress bar (`চলছে / বাকি / মোট`), `Up Next` card, `🎧 Monitor শুনুন`, `⏭ Skip`, `🔄 Auto`, and per-track `▶ ON AIR` / `UP NEXT` badges, `▶ Play Now`, `+ Next`, and `↑/↓` reorder buttons.
+     - Added live progress bar and `পরবর্তী: ...` indicator to `ListenerStudio.tsx`.
+  4. **Browser Mic & Audio Input Studio (`studio-web/src/components/BrowserMicRecorder.tsx`)**:
+     - Built device selector (`enumerateDevices`), live Web Audio API VU meter (`AnalyserNode`), `MediaRecorder`, local audio preview, and 1-click `Play Now` / `Queue Up Next` / `Save to Library` publishing to Supabase Storage (or R2 when configured).
+  5. **Infrastructure & Hosting Research Logged**:
+     - Evaluated free Docker hosting options (Render/Koyeb sleep & no raw TCP 8000; GCP 1 GB egress cap; Oracle Always Free requires card; Old Laptop / budget $12–$15/yr VPS recommended).
+     - Mapped future real-time browser live mic options: **LiveKit Cloud Free** (5,000 mins/mo, zero Docker) vs **Docker WebDJ Bridge (`WebSocket → FFmpeg → Icecast`)** (unlimited).
+  6. **Verification**:
+     - `tsc --noEmit`: 0 errors; live verification screenshot confirmed Live Broadcast Console Deck (`05 Duare Aiachhe Palki`, `01:08 / 02:48`, `UP NEXT: 07 Amar Har Kala`), Browser Mic Studio, and 4-track playlist controls rendering cleanly on `http://localhost:3001/admin`.
+
+---
+
 ### [2026-12-26] - Phase 9B & 9C: Next.js Hybrid Studio App, Cloud AutoDJ & R2 RJ Control Room (`v0.9.2`)
 - **Branch**: `feature/08-hybrid-cloud-radio-kit`
 - **Author**: Antigravity Assistant & Systems Architect

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { resolveCurrentAutoDjTrack } from '@/lib/autodj-clock';
+import { resolveAutoDjState } from '@/lib/autodj-clock';
 import type {
   ActiveAutoDjSelection,
   AutoDjSchedule,
@@ -9,6 +9,7 @@ import type {
   BroadcastMode,
   IcecastTelemetry,
   StationSettings,
+  UpNextSelection,
 } from '@/types/radio';
 
 const INITIAL_TELEMETRY: IcecastTelemetry = {
@@ -28,6 +29,7 @@ export interface UseHybridRadioReturn {
   mode: BroadcastMode;
   telemetry: IcecastTelemetry;
   activeAutoDj: ActiveAutoDjSelection | null;
+  upNextAutoDj: UpNextSelection | null;
   nowPlayingTitle: string;
   nowPlayingSubtitle: string;
   isPlaying: boolean;
@@ -41,14 +43,6 @@ export interface UseHybridRadioReturn {
   toggleMute: () => void;
 }
 
-/**
- * Smart Hybrid Radio Player Hook:
- * - Polls Live Docker Icecast via `/api/icecast-status` every 3.5s
- * - LIVE_ON_AIR: Streams direct Icecast `/live` audio when Mixxx/BUTT is broadcasting
- * - CLOUD_AUTODJ: Automatically fails over to Cloudflare R2 24/7 Cloud AutoDJ
- *   using Virtual Live Clock synchronization whenever local PC/Docker/Mixxx is offline!
- * - Auto-returns to LIVE_ON_AIR as soon as Mixxx reconnects.
- */
 export function useHybridRadio(
   settings: StationSettings,
   tracks: AutoDjTrack[],
@@ -67,13 +61,18 @@ export function useHybridRadio(
   const activeSourceKeyRef = useRef<string>('');
   const pendingSeekRef = useRef<number | null>(null);
 
-  // Resolve current AutoDJ track via Virtual Live Clock
-  const activeAutoDj = useMemo(() => {
-    if (!settings.autodj_enabled) return null;
-    return resolveCurrentAutoDjTrack(tracks, schedules, settings.timezone, new Date(clockTick));
-  }, [settings.autodj_enabled, settings.timezone, tracks, schedules, clockTick]);
+  // Resolve current & up-next AutoDJ tracks every second
+  const autoDjState = useMemo(() => {
+    if (!settings.autodj_enabled) {
+      return { current: null, upNext: null };
+    }
+    return resolveAutoDjState(tracks, schedules, settings, new Date(clockTick));
+  }, [settings, tracks, schedules, clockTick]);
 
-  // Determine active broadcast mode (Live always takes priority over Cloud AutoDJ)
+  const activeAutoDj = autoDjState.current;
+  const upNextAutoDj = autoDjState.upNext;
+
+  // Determine active broadcast mode (Live Mixxx/BUTT always overrides Cloud AutoDJ)
   const mode: BroadcastMode = telemetry.isLiveOnAir
     ? 'LIVE_ON_AIR'
     : activeAutoDj
@@ -99,13 +98,12 @@ export function useHybridRadio(
     return () => clearInterval(timer);
   }, [pollTelemetry]);
 
-  // Advance Virtual Live Clock every 10s so AutoDJ metadata & schedule stay synced even when idle
+  // Smooth 1-second Virtual Live Clock tick for live progress bar & instant track handoff
   useEffect(() => {
-    const timer = setInterval(() => setClockTick(Date.now()), 10000);
+    const timer = setInterval(() => setClockTick(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  // Start playing the currently active source (Live or Cloud AutoDJ)
   const connectCurrentSource = useCallback(
     (forceReconnect = false) => {
       const audio = audioRef.current;
@@ -134,17 +132,16 @@ export function useHybridRadio(
       }
 
       if (mode === 'CLOUD_AUTODJ' && activeAutoDj) {
-        const freshSelection =
-          resolveCurrentAutoDjTrack(tracks, schedules, settings.timezone, new Date()) || activeAutoDj;
-        const sourceKey = `AUTODJ:${freshSelection.track.id}`;
+        const fresh = resolveAutoDjState(tracks, schedules, settings, new Date()).current || activeAutoDj;
+        const sourceKey = fresh.playSessionKey;
         if (!forceReconnect && activeSourceKeyRef.current === sourceKey && !audio.paused) {
           return;
         }
         activeSourceKeyRef.current = sourceKey;
-        pendingSeekRef.current = freshSelection.offsetSeconds;
+        pendingSeekRef.current = fresh.offsetSeconds;
         setIsBuffering(true);
 
-        audio.src = freshSelection.track.public_url;
+        audio.src = fresh.track.public_url;
         audio.load();
         audio.play().catch(() => {
           setIsBuffering(false);
@@ -154,7 +151,6 @@ export function useHybridRadio(
         return;
       }
 
-      // Offline
       audio.pause();
       audio.src = '';
       activeSourceKeyRef.current = '';
@@ -163,10 +159,10 @@ export function useHybridRadio(
       wantPlayingRef.current = false;
       setErrorMsg('এই মুহূর্তে কোনো লাইভ শো বা AutoDJ ট্র্যাক চালু নেই।');
     },
-    [mode, settings.live_stream_url, settings.timezone, activeAutoDj, tracks, schedules]
+    [mode, settings, activeAutoDj, tracks, schedules]
   );
 
-  // Initialize single native HTML5 Audio instance
+  // Initialize single native HTML5 Audio element
   useEffect(() => {
     const audio = new Audio();
     audio.preload = 'none';
@@ -197,7 +193,6 @@ export function useHybridRadio(
     };
 
     const onEnded = () => {
-      // Advance immediately to next track in Virtual Live Clock when an AutoDJ file finishes
       setClockTick(Date.now());
       activeSourceKeyRef.current = '';
     };
@@ -206,7 +201,6 @@ export function useHybridRadio(
       setIsBuffering(false);
       setIsPlaying(false);
       if (wantPlayingRef.current) {
-        // Trigger immediate status re-check so failover happens fast if Docker just went offline
         pollTelemetry();
         setClockTick(Date.now());
       }
@@ -231,11 +225,11 @@ export function useHybridRadio(
     };
   }, [pollTelemetry]);
 
-  // Seamless Live <-> Cloud AutoDJ handoff when listener is actively listening
+  // Seamless Live <-> Cloud AutoDJ and RJ Manual Play Now / Skip handoff
   useEffect(() => {
     if (!wantPlayingRef.current) return;
     connectCurrentSource(false);
-  }, [mode, activeAutoDj?.track.id, connectCurrentSource]);
+  }, [mode, activeAutoDj?.playSessionKey, connectCurrentSource]);
 
   const togglePlay = useCallback(() => {
     const audio = audioRef.current;
@@ -291,15 +285,18 @@ export function useHybridRadio(
     mode === 'LIVE_ON_AIR'
       ? 'সরাসরি লাইভ স্টুডিও সম্প্রচার (Mixxx / BUTT)'
       : mode === 'CLOUD_AUTODJ' && activeAutoDj
-        ? activeAutoDj.source === 'scheduled_show'
-          ? `নির্ধারিত অনুষ্ঠান: ${activeAutoDj.scheduleTitle} • ${activeAutoDj.track.artist}`
-          : `২৪/৭ ক্লাউড AutoDJ • ${activeAutoDj.track.artist}`
+        ? activeAutoDj.source === 'manual_override'
+          ? `RJ স্টুডিও সিলেকশন • ${activeAutoDj.track.artist}`
+          : activeAutoDj.source === 'scheduled_show'
+            ? `নির্ধারিত অনুষ্ঠান: ${activeAutoDj.scheduleTitle} • ${activeAutoDj.track.artist}`
+            : `২৪/৭ ক্লাউড AutoDJ • ${activeAutoDj.track.artist}`
         : 'RJ কানেক্ট করলে বা AutoDJ ট্র্যাক আপলোড করলে সম্প্রচার শুরু হবে';
 
   return {
     mode,
     telemetry,
     activeAutoDj,
+    upNextAutoDj,
     nowPlayingTitle,
     nowPlayingSubtitle,
     isPlaying,

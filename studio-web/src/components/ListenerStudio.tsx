@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { ScrollingTicker } from '@/components/ScrollingTicker';
 import { useHybridRadio } from '@/hooks/useHybridRadio';
+import { formatDuration } from '@/lib/autodj-clock';
 import { SUITE_NAME } from '@/lib/defaults';
 import { getSupabaseBrowserClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import type {
@@ -376,6 +377,30 @@ export function ListenerStudio({
                 <p className="mt-1 text-xs text-emerald-200/75 sm:text-sm">
                   {radio.nowPlayingSubtitle}
                 </p>
+
+                {/* Live Cloud AutoDJ Progress & Up Next */}
+                {radio.mode === 'CLOUD_AUTODJ' && radio.activeAutoDj && (
+                  <div className="mx-auto mt-4 max-w-md">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                      <div
+                        className="h-full rounded-full transition-all duration-1000"
+                        style={{
+                          width: `${radio.activeAutoDj.progressPercent}%`,
+                          backgroundColor: accentColor,
+                        }}
+                      />
+                    </div>
+                    <div className="mt-1.5 flex items-center justify-between text-[11px] font-mono text-emerald-200/70">
+                      <span>{formatDuration(radio.activeAutoDj.offsetSeconds)}</span>
+                      {radio.upNextAutoDj && (
+                        <span className="max-w-[60%] truncate font-sans text-amber-200/85">
+                          পরবর্তী: {radio.upNextAutoDj.track.title}
+                        </span>
+                      )}
+                      <span>{formatDuration(radio.activeAutoDj.track.duration_seconds)}</span>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {radio.errorMsg && (
