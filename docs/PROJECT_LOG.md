@@ -16,6 +16,9 @@ All architectural decisions, major implementation milestones, and key sessions a
   2. **Verification**:
      - Upgraded `next` to patched `15.5.31` (resolving CVE-2025-66478).
      - Verified `npm run typecheck` (`tsc --noEmit`: 0 errors) and `npm run build` (all 7 routes compiled cleanly).
+  3. **Dual Cloud Storage Engine (`002_supabase_storage_autodj_bucket.sql` & `AdminStudio.tsx`)**:
+     - Added card-free **Supabase Storage (`autodj-media` public bucket, 1 GB free)** as automatic fallback when Cloudflare R2 credentials are not yet configured, while keeping **Cloudflare R2 (10 GB, $0 egress)** ready to activate automatically as soon as `R2_*` keys are provided.
+     - Verified live Supabase Postgres SSR (`200 OK`) and `/admin` Supabase Auth gate (`307 -> /admin/login`).
 
 ---
 

@@ -228,51 +228,89 @@ export function AdminStudio({
     setSavingSettings(false);
   };
 
-  const handleR2FileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleMediaFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setUploading(true);
     try {
       const durationSec = await readAudioDuration(file);
-      const presignRes = await fetch('/api/r2/presign', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          filename: file.name,
-          contentType: file.type || 'audio/mpeg',
-        }),
-      });
+      const supabase = getSupabaseBrowserClient();
 
-      const presignData = await presignRes.json();
-      if (!presignRes.ok) {
-        throw new Error(presignData.error || 'R2 Presign failed');
-      }
+      let storageKey = '';
+      let publicUrl = '';
+      let providerLabel = 'Cloudflare R2';
 
-      // Direct browser upload to Cloudflare R2
-      const putRes = await fetch(presignData.uploadUrl, {
-        method: 'PUT',
-        headers: { 'Content-Type': file.type || 'audio/mpeg' },
-        body: file,
-      });
+      if (r2Configured) {
+        // Primary High-Scale Engine: Direct browser upload to Cloudflare R2 ($0 egress)
+        const presignRes = await fetch('/api/r2/presign', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            filename: file.name,
+            contentType: file.type || 'audio/mpeg',
+          }),
+        });
 
-      if (!putRes.ok) {
-        throw new Error(`R2 upload failed (HTTP ${putRes.status}). Check R2 bucket CORS for PUT.`);
+        const presignData = await presignRes.json();
+        if (!presignRes.ok) {
+          throw new Error(presignData.error || 'R2 Presign failed');
+        }
+
+        const putRes = await fetch(presignData.uploadUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': file.type || 'audio/mpeg' },
+          body: file,
+        });
+
+        if (!putRes.ok) {
+          throw new Error(`R2 upload failed (HTTP ${putRes.status}). Check R2 bucket CORS for PUT.`);
+        }
+
+        storageKey = presignData.r2Key;
+        publicUrl = presignData.publicUrl;
+      } else if (supabase) {
+        // Card-Free Starter Engine: Upload to Supabase Storage ('autodj-media' public bucket)
+        providerLabel = 'Supabase Storage';
+        const sanitized = file.name
+          .toLowerCase()
+          .replace(/[^a-z0-9.\-_]+/g, '-')
+          .replace(/-+/g, '-')
+          .slice(0, 80);
+        const objectPath = `tracks/${Date.now()}-${sanitized || 'track.mp3'}`;
+
+        const { error: uploadErr } = await supabase.storage
+          .from('autodj-media')
+          .upload(objectPath, file, {
+            contentType: file.type || 'audio/mpeg',
+            upsert: false,
+          });
+
+        if (uploadErr) {
+          throw new Error(
+            `Supabase Storage আপলোড এরর: ${uploadErr.message} (আগে SQL Editor-এ 002_supabase_storage_autodj_bucket.sql রান করুন)`
+          );
+        }
+
+        const { data: urlData } = supabase.storage.from('autodj-media').getPublicUrl(objectPath);
+        storageKey = `supabase:${objectPath}`;
+        publicUrl = urlData.publicUrl;
+      } else {
+        throw new Error('আগে studio-web/.env.local-এ Supabase বা Cloudflare R2 কী সেট করুন।');
       }
 
       const trackPayload = {
         title: uploadTitle.trim() || file.name.replace(/\.[^.]+$/, ''),
         artist: uploadArtist.trim() || settings.station_name_en,
         category: uploadCategory,
-        r2_key: presignData.r2Key,
-        public_url: presignData.publicUrl,
+        r2_key: storageKey,
+        public_url: publicUrl,
         duration_seconds: durationSec,
         file_size_bytes: file.size,
         is_active: true,
         sort_order: tracks.length,
       };
 
-      const supabase = getSupabaseBrowserClient();
       if (supabase) {
         const { data, error } = await supabase
           .from('autodj_tracks')
@@ -287,7 +325,7 @@ export function AdminStudio({
 
       setUploadTitle('');
       setUploadArtist('');
-      showToast('অডিও ফাইল Cloudflare R2-তে আপলোড এবং AutoDJ-তে যুক্ত হয়েছে!');
+      showToast(`অডিও ফাইল ${providerLabel}-এ আপলোড এবং ২৪/৭ AutoDJ-তে যুক্ত হয়েছে!`);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'আপলোড ব্যর্থ হয়েছে।');
     } finally {
@@ -346,14 +384,19 @@ export function AdminStudio({
 
   const handleDeleteTrack = async (track: AutoDjTrack) => {
     setTracks((prev) => prev.filter((t) => t.id !== track.id));
+    const supabase = getSupabaseBrowserClient();
+
     if (track.r2_key.startsWith('autodj/')) {
       fetch('/api/r2/delete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ r2Key: track.r2_key }),
       }).catch(() => {});
+    } else if (track.r2_key.startsWith('supabase:') && supabase) {
+      const objectPath = track.r2_key.replace(/^supabase:/, '');
+      await supabase.storage.from('autodj-media').remove([objectPath]);
     }
-    const supabase = getSupabaseBrowserClient();
+
     if (supabase) {
       await supabase.from('autodj_tracks').delete().eq('id', track.id);
     }
@@ -549,19 +592,24 @@ export function AdminStudio({
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-        {/* Cloud Setup Banner (only shown if Supabase or R2 keys aren't filled yet) */}
-        {(!supabaseReady || !r2Configured) && (
+        {/* Cloud Status Banner */}
+        {!supabaseReady ? (
           <div className="mb-5 flex flex-wrap items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
             <div className="flex-1">
               <p className="font-bold">ক্লাউড সেটআপ বাকি আছে (লোকাল প্রিভিউ মোডে চলছে):</p>
               <p className="mt-0.5 text-xs text-amber-900">
-                {!supabaseReady && '• Supabase কী (`studio-web/.env.local`) যুক্ত করলে রিয়েল-টাইম চ্যাট, লগইন ও সেটিংস পার্মানেন্টলি সেভ হবে। '}
-                {!r2Configured && '• Cloudflare R2 কী যুক্ত করলে সরাসরি ব্রাউজার থেকেই ১০ GB ফ্রি অডিও/পডকাস্ট আপলোড করতে পারবেন।'}
+                • Supabase কী (<code>studio-web/.env.local</code>) যুক্ত করলে রিয়েল-টাইম চ্যাট, লগইন, সেটিংস ও কার্ড-ফ্রি অডিও আপলোড চালু হবে।
               </p>
             </div>
           </div>
-        )}
+        ) : !r2Configured ? (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-900">
+            <span>
+              <strong>অডিও স্টোরেজ মোড:</strong> Supabase Storage (কার্ড-ফ্রি ১ GB) সক্রিয় আছে। ভবিষ্যতে বড় ট্রাফিকের জন্য <code>R2_*</code> কী বসালেই অটোমেটিক Cloudflare R2 (১০ GB ফ্রি) চালু হবে।
+            </span>
+          </div>
+        ) : null}
 
         {/* Navigation Tabs */}
         <nav className="mb-6 flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
@@ -712,7 +760,11 @@ export function AdminStudio({
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="flex items-center gap-2 font-bold text-slate-900">
                     <UploadCloud className="h-5 w-5 text-emerald-600" />
-                    <span>Cloudflare R2-এ গান / পডকাস্ট আপলোড</span>
+                    <span>
+                      {r2Configured
+                        ? 'Cloudflare R2-এ গান / পডকাস্ট আপলোড'
+                        : 'ক্লাউডে গান / পডকাস্ট আপলোড (Supabase Storage)'}
+                    </span>
                   </h2>
                   <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold">
                     <input
@@ -758,10 +810,10 @@ export function AdminStudio({
                     </select>
                   </div>
 
-                  {/* Direct R2 Upload Box */}
+                  {/* Direct Cloud Upload Box (Auto-selects Cloudflare R2 or Card-Free Supabase Storage) */}
                   <label
                     className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-5 text-center transition ${
-                      r2Configured
+                      r2Configured || supabaseReady
                         ? 'border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50'
                         : 'border-slate-300 bg-slate-50'
                     }`}
@@ -769,19 +821,23 @@ export function AdminStudio({
                     <UploadCloud className="h-7 w-7 text-emerald-600" />
                     <span className="mt-2 text-sm font-semibold text-slate-800">
                       {uploading
-                        ? 'Cloudflare R2-তে আপলোড হচ্ছে...'
-                        : 'MP3 / AAC ফাইল সিলেক্ট করে R2-তে আপলোড করুন'}
+                        ? r2Configured
+                          ? 'Cloudflare R2-তে আপলোড হচ্ছে...'
+                          : 'Supabase Storage-এ আপলোড হচ্ছে...'
+                        : 'MP3 / AAC ফাইল সিলেক্ট করে ক্লাউডে আপলোড করুন'}
                     </span>
                     <span className="mt-0.5 text-xs text-slate-500">
                       {r2Configured
-                        ? 'R2 যুক্ত আছে (জিরো ব্যান্ডউইথ চার্জ)'
-                        : 'R2 কী এখনো দেওয়া হয়নি — নিচের ডাইরেক্ট URL অপশন দিয়েও টেস্ট করতে পারেন'}
+                        ? 'সক্রিয় স্টোরেজ: Cloudflare R2 (১০ GB, জিরো ব্যান্ডউইথ চার্জ)'
+                        : supabaseReady
+                          ? 'সক্রিয় স্টোরেজ: Supabase Storage (কার্ড-ফ্রি ১ GB • সর্বোচ্চ ৫০ MB/ফাইল)'
+                          : 'আগে Supabase বা R2 কী সেট করুন'}
                     </span>
                     <input
                       type="file"
                       accept="audio/*"
                       disabled={uploading}
-                      onChange={handleR2FileUpload}
+                      onChange={handleMediaFileUpload}
                       className="hidden"
                     />
                   </label>
