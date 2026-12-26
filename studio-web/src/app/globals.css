@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-hind-siliguri), var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --studio-bg: #07100c;
+  --studio-surface: rgba(15, 29, 22, 0.82);
+  --studio-border: rgba(52, 118, 79, 0.28);
+}
+
+body {
+  background-color: var(--studio-bg);
+  color: #f0f7f2;
+  font-family: var(--font-sans);
+  min-height: 100vh;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.ticker-animate {
+  display: inline-block;
+  white-space: nowrap;
+  padding-left: 100%;
+  animation: marquee-scroll 24s linear infinite;
+}
+
+.ticker-animate:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-animate {
+    animation: none;
+    padding-left: 0;
+    white-space: normal;
+  }
+}

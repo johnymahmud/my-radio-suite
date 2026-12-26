@@ -4,6 +4,21 @@ All architectural decisions, major implementation milestones, and key sessions a
 
 ---
 
+### [2026-12-26] - Phase 9B & 9C: Next.js Hybrid Studio App, Cloud AutoDJ & R2 RJ Control Room (`v0.9.2`)
+- **Branch**: `feature/08-hybrid-cloud-radio-kit`
+- **Author**: Antigravity Assistant & Systems Architect
+- **Action Items Completed**:
+  1. **Next.js 15.5.31 + TypeScript + Tailwind v4 Application (`studio-web/`)**:
+     - Built **Hybrid Live ↔ Cloud AutoDJ Engine** (`src/hooks/useHybridRadio.ts` & `src/lib/autodj-clock.ts`): Polls live Icecast via server-side proxy `/api/icecast-status`, plays direct live Mixxx/BUTT streams when `LIVE_ON_AIR`, automatically fails over to Cloudflare R2 24/7 Cloud AutoDJ synced by a timezone-aware Virtual Live Clock & Priority Show Scheduler when Docker/power is offline, and auto-returns to live on reconnect.
+     - Built **White-Label Listener Studio (`/` & `src/components/ListenerStudio.tsx`)**: Dynamic branding from Supabase `station_settings`, Live Scrolling Announcement Ticker (`prefers-reduced-motion` accessible), Realtime Shoutbox Chat (`RJ` badge & pins), and Song Request Queue.
+     - Built **Secure RJ Admin Control Room (`/admin`, `/admin/login`, `src/components/AdminStudio.tsx`)**: Supabase Auth gate (with graceful local preview mode before keys are configured), 4 studio tabs (Live Console & Mixxx credentials, Cloudflare R2 Direct Presigned MP3 Uploader + Show Scheduler, Live Audience Moderation & Ticker Broadcast, and White-Label Branding Editor).
+     - Built authenticated R2 API routes (`/api/r2/presign`, `/api/r2/delete`) and server-side Icecast proxy (`/api/icecast-status`).
+  2. **Verification**:
+     - Upgraded `next` to patched `15.5.31` (resolving CVE-2025-66478).
+     - Verified `npm run typecheck` (`tsc --noEmit`: 0 errors) and `npm run build` (all 7 routes compiled cleanly).
+
+---
+
 ### [2026-12-26] - Master White-Label Refactoring: My Radio Suite & Pilot Station Radio Friday (`v0.9.1`)
 - **Branch**: `feature/08-hybrid-cloud-radio-kit`
 - **Author**: Antigravity Assistant & Product Owner

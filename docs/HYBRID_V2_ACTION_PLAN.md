@@ -51,21 +51,21 @@ All tables follow Supabase Postgres Best Practices (`uuid` primary keys, `timest
 - [x] Sync `MASTER_BLUEPRINT.md`, `CURRENT_STATE.md`, `PROJECT_LOG.md`, `NEXT_STEPS.md`.
 - [x] Author production-ready SQL migration `supabase/migrations/001_init_hybrid_radio_kit.sql` + `studio-web/.env.example`.
 
-### Phase 9B: Next.js + Tailwind Studio App Scaffolding (`studio-web/`)
-- [ ] Scaffold Next.js App Router (TypeScript + Tailwind CSS + Lucide Icons) in `studio-web/`.
-- [ ] Build **Smart Hybrid Audio Engine** (`LIVE_ON_AIR` ↔ `CLOUD_AUTODJ` with Virtual Live Clock Sync + graceful offline/demo mode when env keys are not yet configured).
-- [ ] Build **Branded Listener Web Page (`/`)**:
+### Phase 9B: Next.js + Tailwind Studio App Scaffolding (`studio-web/`) — Completed ✅
+- [x] Scaffold Next.js App Router (TypeScript + Tailwind CSS + Lucide Icons) in `studio-web/`.
+- [x] Build **Smart Hybrid Audio Engine** (`LIVE_ON_AIR` ↔ `CLOUD_AUTODJ` with Virtual Live Clock Sync + graceful offline/demo mode when env keys are not yet configured).
+- [x] Build **Branded Listener Web Page (`/`)**:
   - Station header, dynamic badge (`LIVE ON AIR` / `AUTO DJ 24/7` / `OFFLINE`), live metrics.
   - **Live Scrolling Announcement Ticker Bar** (real-time via Supabase Realtime).
   - Audio player with seamless Live ↔ Cloud AutoDJ transitions.
   - Interactive **Shoutbox Chat** & **Song Request Form** (real-time via Supabase Realtime).
 
-### Phase 9C: Secure RJ Admin Control Room (`/admin`)
-- [ ] Replace client-side JS passkey with **Supabase Auth (Email/Password)** protected `/admin` routes + Middleware.
-- [ ] **Tab 1 — Live Broadcast & Mixxx/BUTT Console:** Caster.fm-style connection credentials, dual status (`SERVER` & `BROADCAST`), live telemetry, and 1-click setup guides.
-- [ ] **Tab 2 — Cloud Media Library & AutoDJ Manager:** Direct presigned upload of MP3/podcast files to **Cloudflare R2** (via Next.js API route using `@aws-sdk/client-s3`), track duration extraction, playlist ordering, enable/disable toggle, and Repeat Loop / Schedule manager.
-- [ ] **Tab 3 — Live Audience Control:** Real-time Shoutbox moderation (reply with `RJ` badge, pin, delete), Song Request queue (`Pending` → `Playing` → `Played`), and **Live Scroll / Ticker Broadcast** control (instant push to all listeners).
-- [ ] **Tab 4 — Station Branding & Settings:** Edit station name, tagline, stream URLs, AutoDJ toggle, and social links without touching code.
+### Phase 9C: Secure RJ Admin Control Room (`/admin`) — Completed ✅
+- [x] Replace client-side JS passkey with **Supabase Auth (Email/Password)** protected `/admin` routes (`/admin/login` + server `getUser()` gate).
+- [x] **Tab 1 — Live Broadcast & Mixxx/BUTT Console:** Caster.fm-style connection credentials, dual status (`SERVER` & `BROADCAST`), live telemetry, and uptime.
+- [x] **Tab 2 — Cloud Media Library & AutoDJ Manager:** Direct presigned upload of MP3/podcast files to **Cloudflare R2** (`/api/r2/presign` using `@aws-sdk/client-s3`), automatic browser-side audio duration extraction, active/mute toggle, delete, and **Time-Based Show Scheduler**.
+- [x] **Tab 3 — Live Audience Control:** Real-time Shoutbox moderation (reply with `RJ` badge, pin, delete), Song Request queue (`Pending` → `Playing` → `Played` / `Rejected`), and **Live Scroll / Ticker Broadcast** control.
+- [x] **Tab 4 — Station Branding & Settings:** Edit station name, tagline, location, logo URL, theme colors, stream URLs, and AutoDJ toggle directly from `/admin`.
 
 ### Phase 9D: Cloud Deployment & Live E2E Failover Test
 - [ ] Deploy `studio-web/` to **Vercel** (Free Tier).

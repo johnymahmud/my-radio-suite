@@ -2,12 +2,12 @@
 
 - **Product / Kit Name**: **My Radio Suite** (100% White-Label)
 - **Default Pilot Station**: **Radio Friday** (`রেডিও ফ্রাইডে`)
-- **Current Version**: `v0.9.1-whitelabel-my-radio-suite`
+- **Current Version**: `v0.9.2-nextjs-hybrid-studio`
 - **Active Branch**: `feature/08-hybrid-cloud-radio-kit`
-- **Current Phase**: **Phase 9A: White-Label Rebranding (`My Radio Suite` / `Radio Friday`), Strategy & Schema Complete**
-- **Next Milestone**: **Phase 9B: Next.js + Tailwind Studio App (`studio-web/`) + Live ↔ Cloud AutoDJ Engine**
+- **Current Phase**: **Phase 9B & 9C Complete: Next.js Hybrid Studio App (`studio-web/`) Built & Verified**
+- **Next Milestone**: **Phase 9D: Connect Supabase + Cloudflare R2 Keys, Deploy to Vercel & Run Power-Cut Failover E2E Test**
 - **Last Updated**: 2026-12-26
-- **Overall Health**: 🟢 White-Label 3-Service Docker Stack (`myradiosuite_icecast`, `myradiosuite_web_admin`, `myradiosuite_tunnel` on `myradiosuite_network`), V2 Hybrid Cloud Schema & Action Plan Ready
+- **Overall Health**: 🟢 White-Label 3-Service Docker Stack (`myradiosuite_*`), Next.js 15.5.31 Hybrid Studio (`studio-web/` on `:3001`), and Supabase SQL Migration Ready
 
 ---
 
@@ -18,7 +18,7 @@
 | **Directory Scaffolding** | ✅ Completed | Local workspace | `docs/`, `server/icecast/`, `server/tunnel/`, `web/`, `admin/`, `mobile_app/`, `tunnel/`, `shared/` initialized |
 | **AI Memory Kit** | ✅ Completed & Synced | `docs/` | `AGENT_RULES.md`, `MASTER_BLUEPRINT.md`, `CURRENT_STATE.md`, `PROJECT_LOG.md`, `NEXT_STEPS.md`, `BUSINESS_PLAN_AND_PRODUCT_STRATEGY.md`, `HYBRID_V2_ACTION_PLAN.md` |
 | **V2 Supabase SQL Schema** | ✅ Authored & Ready | `supabase/migrations/` | `001_init_hybrid_radio_kit.sql` (Settings, R2 AutoDJ Tracks, Schedules, Realtime Shoutbox, Song Requests + optimized RLS) |
-| **V2 Next.js Studio App** | 🟡 Planned (Phase 9B) | `studio-web/` | `.env.example` template ready; Next.js + Tailwind Listener + RJ Dashboard + R2 Uploader + Cloud AutoDJ next |
+| **V2 Next.js Studio App** | 🟢 Built & Verified (`0 errors`) | `studio-web/` (`:3001`) | Next.js 15.5.31 + Tailwind v4: White-Label Listener App (`/`), Hybrid Live↔Cloud AutoDJ (Virtual Live Clock), Realtime Shoutbox/Requests/Ticker, Secure RJ Admin (`/admin`), Cloudflare R2 Uploader |
 | **Root Git Configuration** | ✅ Completed | `.gitignore` | Configured for Node, Docker logs, OS metadata, Flutter/Dart, and environment secrets |
 | **Icecast Engine Docker** | 🟢 Running & Healthy | `localhost:8000` (`icecast:8000`) | Verified Alpine Icecast 2.4 container, `.env` runtime template rendering (`envsubst`), proven 64KB burst (`65535`), `/live` & `/status-json.xsl` live |
 | **Web & RJ Admin Docker** | 🟢 Running & Healthy | `localhost:3000` (`web_admin:80`) | Nginx Alpine container serving Listener Web Player (`/`), RJ Admin (`/admin/`), same-origin LAN/domain proxy routing, single clean CORS header |
@@ -68,6 +68,7 @@
 - [x] Phase 8 Unified 3-Service Docker Ecosystem COMPLETED: Ready for 1-click 24/7 dedicated broadcast machine deployment.
 - [x] Audit Hardening (`v0.8.1`): Removed hardcoded secrets from `icecast.xml` via `envsubst` template rendering (`entrypoint.sh`), kept proven `ICECAST_BURST_SIZE=65535` (64KB) for reliable Android Chrome playback, updated `config.js` & `admin-config.js` for same-origin LAN/domain Nginx proxy routing, fixed RJ Admin Port (`8000`) & arrow rendering (`&rarr;`), deduplicated Nginx CORS headers (`proxy_hide_header`), and disabled localhost YP directory spam.
 - [x] Phase 9A Hybrid Self-Hosted Radio Kit Foundation (`v0.9.1`): Master white-label refactoring to **My Radio Suite** (default pilot station: **Radio Friday**), dynamic `.env` station identity injection in Icecast, portable `myradiosuite_network` bridge (`myradiosuite_*` containers), white-label Supabase SQL schema (`logo_url`, `primary_color`, `accent_color`), and full Memory Kit & Business Plan sync.
+- [x] Phase 9B & 9C Next.js Hybrid Studio (`v0.9.2`): Built `studio-web/` (Next.js 15.5.31 + TypeScript + Tailwind v4 + Supabase SSR + Cloudflare R2 SDK) with Hybrid `LIVE_ON_AIR` ↔ `CLOUD_AUTODJ` Virtual Live Clock engine, Live Scrolling Ticker, Realtime Shoutbox & Song Requests, Secure Supabase-Auth RJ Admin Studio (`/admin`), R2 Presigned Uploader & Show Scheduler, and verified 0-error `tsc` & `next build`.
 
 ---
 
