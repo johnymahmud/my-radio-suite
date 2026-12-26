@@ -1,61 +1,53 @@
-# Radio Charu: Next Actionable Steps & Roadmap
+# Radio Charu: Next Actionable Steps & Hybrid V2 Roadmap
 
-## Phase 8 Status: UNIFIED 3-SERVICE DOCKER ECOSYSTEM HARDENED & OPERATIONAL ✅ (`v0.8.1`)
-- **`radiocharu_icecast`**: Core streaming engine on port `8000` with runtime `.env` template injection (`envsubst`) and proven `65535` (64KB) burst tuning.
-- **`radiocharu_web_admin`**: Lightweight Nginx container serving listener player (`:3000`), RJ control panel (`:3000/admin/`), same-origin LAN/domain proxy routing, and single clean CORS headers for `/status-json.xsl` & `/live`.
-- **`radiocharu_tunnel`**: Zero-trust edge container (`cloudflare/cloudflared:latest`) on custom bridge network `radio_net` (verified connected to Cloudflare Dhaka `dac07` & Mumbai `bom08` QUIC edge).
-- **Verification**: All endpoints verified 200 OK locally and over LAN mobile browser with live Mixxx broadcasting.
-
----
-
-## Upcoming Feature Options (Phase 9 Candidates)
-
-- **Option A — 24/7 AutoDJ (`/fallback`)**: Add Liquidsoap / MPD container + `<fallback-mount>/fallback</fallback-mount>` in Icecast so playlists play automatically whenever no live RJ is connected.
-- **Option B — Real Shoutbox & RJ Backend API (`radio_admin_api`)**: Implement lightweight backend microservice for live listener shoutbox/song requests (Web + Flutter + RJ moderation) and server-side RJ authentication (replacing client-side JS passkey before public `/admin/` exposure).
-- **Option C — Custom Domain & Flutter Release**: Point Cloudflare Tunnel public hostnames to custom domain, add Android `INTERNET` + `audio_service` lock-screen background playback, and build release APK/IPA.
+## Current Milestone: Phase 9A Complete ✅ (`feature/08-hybrid-cloud-radio-kit`)
+- **V1 Live Engine (`main`)**: Hardened 3-service Docker ecosystem (`radiocharu_icecast` with `.env` injection & 64KB burst, `radiocharu_web_admin` with clean CORS & LAN routing, `radiocharu_tunnel` connected to Dhaka/Mumbai Cloudflare edge) — verified live with Mixxx + Android mobile playback.
+- **V2 Hybrid Strategy & Schema (`feature/08-hybrid-cloud-radio-kit`)**:
+  - Business Plan: [`docs/BUSINESS_PLAN_AND_PRODUCT_STRATEGY.md`](./BUSINESS_PLAN_AND_PRODUCT_STRATEGY.md)
+  - Technical Action Plan: [`docs/HYBRID_V2_ACTION_PLAN.md`](./HYBRID_V2_ACTION_PLAN.md)
+  - Database Migration: [`supabase/migrations/001_init_hybrid_radio_kit.sql`](../supabase/migrations/001_init_hybrid_radio_kit.sql)
+  - Cloud Env Template: [`studio-web/.env.example`](../studio-web/.env.example)
 
 ---
 
-## Day-2 / Next Session Action Roadmap
+## Step-by-Step Action Plan (Immediate Next Steps)
 
-### 1. Dedicated 24/7 Server Deployment
-- **Git Clone & Setup**:
-  ```bash
-  git clone https://github.com/your-org/radiocharu-web-app.git
-  cd radiocharu-web-app
-  cp server/.env.example server/.env
-  ```
-- **Auto-Restart & Background Boot**:
-  - All services configured with `restart: unless-stopped` in `docker-compose.yml`.
-  - Configure Docker Desktop to launch on Windows system startup.
-- **1-Click Stack Launch**:
-  ```bash
-  docker compose up -d
-  ```
+### Step 1: User Cloud Account Preparation (~10 minutes — Free Tier $0)
+1. **Supabase** ([supabase.com](https://supabase.com)):
+   - Create project `radiocharu-hybrid` (Region: `ap-southeast-1` Singapore).
+   - Paste & run [`supabase/migrations/001_init_hybrid_radio_kit.sql`](../supabase/migrations/001_init_hybrid_radio_kit.sql) in **SQL Editor**.
+   - Create 1 RJ Admin account in **Authentication → Users**.
+   - Collect `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
+2. **Cloudflare R2** ([dash.cloudflare.com](https://dash.cloudflare.com)):
+   - Create bucket `radiocharu-media`, enable Public URL + CORS (`GET, PUT, HEAD`).
+   - Create API Token (Object Read & Write for `radiocharu-media`).
+   - Collect `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_BASE_URL`.
+3. **Vercel** ([vercel.com](https://vercel.com)):
+   - Sign in with GitHub (`johnymahmud`) for 1-click deployment of `studio-web/`.
 
-### 2. Custom Domain Pointing (Cloudflare Zero Trust)
-- In the Cloudflare Zero Trust Dashboard (`Networks` -> `Tunnels`):
-  1. Add a Public Hostname pointing to your custom domain (e.g. `stream.yourdomain.com`).
-  2. Set Service URL to `http://icecast:8000` (or `http://web_admin:80` for reverse-proxied web access).
-  3. Export the Tunnel Token and save it to `server/.env`:
-     ```env
-     CLOUDFLARE_TUNNEL_TOKEN=eyJhIjoi...
-     ```
-  4. Restart tunnel container: `docker compose restart cloudflared`.
+### Step 2: Phase 9B — Build Next.js + Tailwind Studio App (`studio-web/`)
+- Scaffold Next.js App Router (TypeScript + Tailwind CSS) in `studio-web/`.
+- Implement **Smart Hybrid Player** (`LIVE_ON_AIR` Icecast ↔ `CLOUD_AUTODJ` R2 Virtual Live Clock failover).
+- Build **Listener Page (`/`)**: Live/AutoDJ player, Live Scrolling Announcement Ticker, Realtime Shoutbox Chat, and Song Request Form.
 
-### 3. Client Applications & Live Distribution
-- **Flutter Mobile Client (`mobile_app/`)**:
-  - Build Android APK / App Bundle and iOS IPA connected to the live stream endpoint.
-  - Test background audio playback with lock-screen notification media controls.
-- **Web App Distribution**:
-  - Serve directly via Nginx container on port `3000` (or reverse proxied via Cloudflare at `radio.yourdomain.com`).
-  - Deploy static PWA to Firebase Hosting / Cloudflare Pages if CDN edge hosting is preferred.
+### Step 3: Phase 9C — Build Secure RJ Admin Control Room (`/admin`)
+- Supabase Auth protected login (no hardcoded JS passkeys).
+- Mixxx/BUTT Live Console + Dual Telemetry.
+- Cloudflare R2 MP3/Podcast Uploader + AutoDJ Playlist & Show Scheduler.
+- Live Shoutbox Moderation (`RJ` replies, pin/delete), Song Request Queue, and Instant Live Scrolling Ticker Broadcast.
+
+### Step 4: Phase 9D — Deploy to Vercel & Run Power-Cut Failover E2E Test
+- Deploy `studio-web/` to Vercel with env variables.
+- Test live Mixxx → Stop Docker → Automatic 24/7 Cloud AutoDJ takeover → Restart Mixxx → Automatic return to Live!
+
+### Step 5: Phase 9E — Flutter Sync & Commercial Radio Kit Packaging
+- Sync `mobile_app/` Flutter app with Supabase Realtime & R2 Cloud AutoDJ + Android background playback (`audio_service`).
+- Package 1-click buyer onboarding & VPS 1,000-listener scaling handbook.
 
 ---
 
-## Quick Reference: Local Verification Endpoints
-- **Listener Web Player**: `http://localhost:3000`
-- **RJ Broadcaster Control Room**: `http://localhost:3000/admin/` (Passkey: `charuAdmin2026`)
+## Quick Reference: Current V1 Local Verification Endpoints
+- **Listener Web Player (V1)**: `http://localhost:3000` (LAN: `http://192.168.0.100:3000`)
+- **RJ Broadcaster Control Room (V1)**: `http://localhost:3000/admin/`
 - **Icecast Direct Stream**: `http://localhost:8000/live`
 - **Icecast JSON Telemetry**: `http://localhost:3000/status-json.xsl`
-- **Icecast Web Admin**: `http://localhost:8000/admin/` (User: `admin`, Pass: in `server/.env`)

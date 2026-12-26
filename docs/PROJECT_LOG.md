@@ -4,6 +4,22 @@ All architectural decisions, major implementation milestones, and key sessions a
 
 ---
 
+### [2026-12-26] - Phase 9A: Strategic Pivot to Hybrid Self-Hosted Radio Kit (`v0.9.0-hybrid-kit-plan`)
+- **Branch**: `feature/08-hybrid-cloud-radio-kit`
+- **Author**: Antigravity Assistant & Product Owner
+- **Strategic Decision & Rationale**:
+  - Audited a complex Multi-Tenant SaaS model (Caster.fm clone) vs a **Hybrid Self-Hosted Radio-in-a-Box Kit**.
+  - Selected the **Hybrid Self-Hosted Radio Kit** model to eliminate recurring vendor bandwidth/VPS costs, avoid multi-tenant port & music-copyright liabilities, guarantee **24/7 zero-downtime playback even during local electricity/Docker outages**, and create a clean commercial product sellable to RJs/communities (Self-Hosted License + Done-For-You VPS Launch).
+  - Critical cost-engineering choice: Use **Supabase Free Tier** strictly for Auth, Postgres metadata, and Realtime Shoutbox/Requests/Ticker (tiny text bandwidth), and **Cloudflare R2 Free Tier** (10 GB storage, **$0 egress**) for all MP3/podcast AutoDJ audio files (avoiding Supabase's 5 GB/mo storage egress cap).
+- **Action Items Completed**:
+  1. Created clean feature branch `feature/08-hybrid-cloud-radio-kit` from verified `main`.
+  2. Authored `docs/BUSINESS_PLAN_AND_PRODUCT_STRATEGY.md` (commercial tiers, zero-cost economics, 1,000+ listener VPS scaling math, target segments).
+  3. Authored `docs/HYBRID_V2_ACTION_PLAN.md` (Virtual Live Clock AutoDJ algorithm, Live ↔ Cloud failover spec, Phase 9A–9E roadmap, user setup checklist).
+  4. Upgraded `docs/MASTER_BLUEPRINT.md`, `docs/CURRENT_STATE.md`, and `docs/NEXT_STEPS.md`.
+  5. Created production-grade Supabase SQL schema (`supabase/migrations/001_init_hybrid_radio_kit.sql`) with cached RLS policies and Realtime publications, plus `studio-web/.env.example`.
+
+---
+
 ### [2026-12-26] - Audit Hardening, LAN Routing & Mobile Playback Tuning (`v0.8.1-audit-hardening`)
 - **Branch**: `main`
 - **Author**: Antigravity Assistant & Systems Architect

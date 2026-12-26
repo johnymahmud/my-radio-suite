@@ -1,11 +1,11 @@
 # Radio Charu: Current State & System Health
 
-- **Current Version**: `v0.8.1-audit-hardening`
-- **Active Branch**: `main`
-- **Current Phase**: **Phase 8: 24/7 Dedicated Broadcast Server Packaging — HARDENED & VERIFIED**
-- **Next Milestone**: **Phase 9: Live Broadcast E2E Test, AutoDJ Fallback (`/fallback`), Custom Domain & Client Apps**
+- **Current Version**: `v0.9.0-hybrid-kit-plan`
+- **Active Branch**: `feature/08-hybrid-cloud-radio-kit`
+- **Current Phase**: **Phase 9A: Hybrid Self-Hosted Radio Kit — Strategy, Schema & Action Plan Synced**
+- **Next Milestone**: **Phase 9B: Next.js + Tailwind Studio App (`studio-web/`) + Live ↔ Cloud AutoDJ Engine**
 - **Last Updated**: 2026-12-26
-- **Overall Health**: 🟢 Unified 3-Service Stack (`radiocharu_icecast`, `radiocharu_tunnel`, `radiocharu_web_admin`), Mobile Flutter App, and Telemetry Engine Live
+- **Overall Health**: 🟢 V1 3-Service Docker Live Stack Hardened & Verified (`main`), V2 Hybrid Cloud Architecture & Supabase Migration Ready (`feature/08-hybrid-cloud-radio-kit`)
 
 ---
 
@@ -14,7 +14,9 @@
 | Component | Status | Target Host / Port | Details |
 | :--- | :--- | :--- | :--- |
 | **Directory Scaffolding** | ✅ Completed | Local workspace | `docs/`, `server/icecast/`, `server/tunnel/`, `web/`, `admin/`, `mobile_app/`, `tunnel/`, `shared/` initialized |
-| **AI Memory Kit** | ✅ Completed | `docs/` | `AGENT_RULES.md`, `MASTER_BLUEPRINT.md`, `CURRENT_STATE.md`, `PROJECT_LOG.md`, `NEXT_STEPS.md` |
+| **AI Memory Kit** | ✅ Completed & Synced | `docs/` | `AGENT_RULES.md`, `MASTER_BLUEPRINT.md`, `CURRENT_STATE.md`, `PROJECT_LOG.md`, `NEXT_STEPS.md`, `BUSINESS_PLAN_AND_PRODUCT_STRATEGY.md`, `HYBRID_V2_ACTION_PLAN.md` |
+| **V2 Supabase SQL Schema** | ✅ Authored & Ready | `supabase/migrations/` | `001_init_hybrid_radio_kit.sql` (Settings, R2 AutoDJ Tracks, Schedules, Realtime Shoutbox, Song Requests + optimized RLS) |
+| **V2 Next.js Studio App** | 🟡 Planned (Phase 9B) | `studio-web/` | `.env.example` template ready; Next.js + Tailwind Listener + RJ Dashboard + R2 Uploader + Cloud AutoDJ next |
 | **Root Git Configuration** | ✅ Completed | `.gitignore` | Configured for Node, Docker logs, OS metadata, Flutter/Dart, and environment secrets |
 | **Icecast Engine Docker** | 🟢 Running & Healthy | `localhost:8000` (`icecast:8000`) | Verified Alpine Icecast 2.4 container, `.env` runtime template rendering (`envsubst`), proven 64KB burst (`65535`), `/live` & `/status-json.xsl` live |
 | **Web & RJ Admin Docker** | 🟢 Running & Healthy | `localhost:3000` (`web_admin:80`) | Nginx Alpine container serving Listener Web Player (`/`), RJ Admin (`/admin/`), same-origin LAN/domain proxy routing, single clean CORS header |
@@ -63,6 +65,7 @@
 - [x] Phase 7 Cloudflare & Public Streaming Pipeline COMPLETED: Zero Trust tunnel container, dynamic token injection, and mobile cellular E2E streaming verified.
 - [x] Phase 8 Unified 3-Service Docker Ecosystem COMPLETED: Ready for 1-click 24/7 dedicated broadcast machine deployment.
 - [x] Audit Hardening (`v0.8.1`): Removed hardcoded secrets from `icecast.xml` via `envsubst` template rendering (`entrypoint.sh`), kept proven `ICECAST_BURST_SIZE=65535` (64KB) for reliable Android Chrome playback, updated `config.js` & `admin-config.js` for same-origin LAN/domain Nginx proxy routing, fixed RJ Admin Port (`8000`) & arrow rendering (`&rarr;`), deduplicated Nginx CORS headers (`proxy_hide_header`), and disabled localhost YP directory spam.
+- [x] Phase 9A Hybrid Self-Hosted Radio Kit Foundation (`v0.9.0`): Created `feature/08-hybrid-cloud-radio-kit` branch, authored `docs/BUSINESS_PLAN_AND_PRODUCT_STRATEGY.md` and `docs/HYBRID_V2_ACTION_PLAN.md`, synced Master Blueprint & Memory Kit, and authored `supabase/migrations/001_init_hybrid_radio_kit.sql` + `studio-web/.env.example`.
 
 ---
 

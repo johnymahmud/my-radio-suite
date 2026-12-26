@@ -121,6 +121,35 @@
 ---
 
 ## 6. Security, Resilience & Compliance
-- **Zero Exposed Inbound Ports**: All external streaming is handled via Cloudflare Tunnel outbound sockets.
-- **Failover & Graceful Recovery**: If an RJ disconnects abruptly, the player falls back seamlessly to the `/fallback` loop without dropping listeners.
-- **CORS Handling**: Icecast headers configured with `Access-Control-Allow-Origin: *` for seamless status and audio fetching across web clients.
+- **Zero Exposed Inbound Ports (Local Mode)**: All external streaming on home/local setups is handled via Cloudflare Tunnel outbound sockets; VPS production setups (1,000+ listeners) use public static IP + Let's Encrypt SSL.
+- **Failover & Graceful Recovery**: If an RJ disconnects abruptly or local power/Docker goes offline, listeners automatically transition to the **V2 Hybrid Cloud AutoDJ** (Cloudflare R2 MP3/Podcast stream with Virtual Live Clock sync).
+- **CORS Handling**: Icecast and Nginx configured cleanly with single `Access-Control-Allow-Origin: *` headers (`proxy_hide_header` deduplication).
+
+---
+
+## 7. V2 Strategic Evolution: Hybrid Self-Hosted Radio Kit (Approved 2026-12-26)
+
+To achieve **zero-downtime 24/7 operation** (even during local electricity/Docker outages) and build a **sellable turnkey Self-Hosted Radio Kit** without complex multi-tenant SaaS overhead, Radio Charu adopts a **Two-Layer Hybrid Architecture**:
+
+```
+   [ Layer 1: Local PC or $6 VPS (Docker) ]            [ Layer 2: Always-Online Cloud ($0 Starter Tier) ]
+   ┌──────────────────────────────────────┐            ┌────────────────────────────────────────────────┐
+   │  Mixxx / BUTT / OBS (Live Mic/Mix)   │            │  Next.js + Tailwind Studio App (`studio-web/`) │
+   │                 │                    │            │  Hosted 24/7 on Vercel / Cloudflare Pages      │
+   │                 ▼                    │            │  - Public Listener Player (`/`)                │
+   │  Docker Icecast2 (`:8000 /live`)     │◄──Polls───►│  - Secure RJ Admin Control Room (`/admin`)     │
+   │  Scales to 1,000+ listeners on VPS   │  (3-5s)    │                                                │
+   └──────────────────────────────────────┘            │  Supabase Free Tier (Postgres + Auth + RT)     │
+                                                       │  - RJ Auth, Playlists, Schedules               │
+                                                       │  - Live Shoutbox Chat, Song Requests, Ticker   │
+                                                       │                                                │
+                                                       │  Cloudflare R2 Free Tier (10 GB, $0 Egress!)   │
+                                                       │  - MP3 Music, Podcasts, Pre-recorded Shows     │
+                                                       │  - Virtual Live Clock 24/7 AutoDJ Fallback     │
+                                                       └────────────────────────────────────────────────┘
+```
+
+- **Reference Documents**:
+  - Business Plan & Packaging: [`docs/BUSINESS_PLAN_AND_PRODUCT_STRATEGY.md`](./BUSINESS_PLAN_AND_PRODUCT_STRATEGY.md)
+  - Technical Action Plan & Schema: [`docs/HYBRID_V2_ACTION_PLAN.md`](./HYBRID_V2_ACTION_PLAN.md)
+  - Supabase SQL Migration: [`supabase/migrations/001_init_hybrid_radio_kit.sql`](../supabase/migrations/001_init_hybrid_radio_kit.sql)
