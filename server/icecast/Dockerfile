@@ -3,10 +3,11 @@
 # ==============================================================================
 FROM alpine:3.20
 
-# Install Icecast2, mime types, and su-exec for safe rootless runtime execution
+# Install Icecast2, mime types, gettext (envsubst), and su-exec for safe rootless runtime execution
 RUN apk add --no-cache \
     icecast \
     mailcap \
+    gettext \
     su-exec \
     curl \
     ca-certificates \
@@ -14,12 +15,13 @@ RUN apk add --no-cache \
     && ln -s /usr/share/icecast /usr/share/icecast2 2>/dev/null || true \
     && chown -R icecast:icecast /var/log/icecast2 /etc/icecast2 /usr/share/icecast
 
-# Copy entrypoint script and default config
+# Copy entrypoint script and template config
 COPY entrypoint.sh /entrypoint.sh
-COPY icecast.xml /etc/icecast2/icecast.xml
+COPY icecast.xml /etc/icecast2/icecast.xml.template
 
-RUN chmod +x /entrypoint.sh \
-    && chown icecast:icecast /etc/icecast2/icecast.xml
+RUN sed -i 's/\r$//' /entrypoint.sh \
+    && chmod +x /entrypoint.sh \
+    && chown icecast:icecast /etc/icecast2/icecast.xml.template
 
 # Expose Icecast2 default broadcasting port
 EXPOSE 8000

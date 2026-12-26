@@ -4,6 +4,29 @@ All architectural decisions, major implementation milestones, and key sessions a
 
 ---
 
+### [2026-12-26] - Audit Hardening, LAN Routing & Mobile Playback Tuning (`v0.8.1-audit-hardening`)
+- **Branch**: `main`
+- **Author**: Antigravity Assistant & Systems Architect
+- **Action Items Completed**:
+  1. **Icecast Runtime Secret Injection & Burst Tuning**:
+     - Added `gettext` (`envsubst`) to `server/icecast/Dockerfile` with CRLF-safe entrypoint handling.
+     - Converted `server/icecast/icecast.xml` to a secret-free template mounted read-only (`/etc/icecast2/icecast.xml.template:ro`) and rendered to ephemeral `/tmp/icecast.xml` (`chmod 600`) in `server/icecast/entrypoint.sh`.
+     - Increased `ICECAST_BURST_SIZE` from `65535` (64KB) to `131072` (128KB) across `.env`, `server/.env`, `server/.env.example`, `docker-compose.yml`, `server/docker-compose.yml`, `entrypoint.sh`, and `/fallback` mount for faster mobile browser Play startup.
+     - Disabled public Xiph YP directory pinging on localhost (`<public>0</public>`) to eliminate `Invalid listenurl` log errors.
+  2. **Nginx CORS Header Deduplication (`web/nginx.conf`)**:
+     - Added `proxy_hide_header` for upstream Icecast CORS headers on `/status-json.xsl` and `/live`, emitting a single clean CORS header set.
+  3. **Same-Origin LAN/Tunnel Proxy Routing & RJ Admin Fixes (`web/`, `web/admin/`, `admin/`)**:
+     - Updated `detectBaseStreamUrl()` (`web/js/config.js`) and `detectAdminBaseUrl()` (`admin-config.js`) to use `window.location.origin` when served via Nginx (enabling seamless LAN IP `:3000`, Cloudflare Tunnel, and custom domain listening without falling back to `localhost:8000`).
+     - Bumped web assets & Service Worker cache (`radiocharu-v2.2.2`) and RJ Admin cache-busting (`?v=2.2.1`).
+     - Fixed `DEFAULT_PORT` in `admin-config.js` to always default to `'8000'` (previously echoed `window.location.port` = `3000`).
+     - Replaced literal LaTeX `$\rightarrow$` strings in BUTT and Mixxx setup guides with `&rarr;`.
+  4. **End-to-End Live Verification**:
+     - Verified live Mixxx broadcast (`48000 Hz`, Windows WASAPI) -> Icecast -> Nginx -> Mobile browser over LAN Wi-Fi (`ON AIR`, live listener count `1`, `192 kbps`, instant audio playback).
+     - Verified single CORS header set on `http://localhost:3000/status-json.xsl` and `burst-size` = `131072` inside running Icecast container.
+- **Architectural Rationale**: Eliminates committed Icecast passwords, prevents strict browser CORS rejections, enables seamless remote LAN/mobile/tunnel playback through Nginx reverse proxy, and reduces mobile audio startup latency.
+
+---
+
 ### [2026-10-04] - Phase 8: Unified 3-Service Docker Architecture & Caster.fm Light UI Finalization
 - **Branch**: `feature/07-dockerize-web-admin`
 - **Author**: Antigravity Assistant & Systems Architect

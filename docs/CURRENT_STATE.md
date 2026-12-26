@@ -1,10 +1,10 @@
 # Radio Charu: Current State & System Health
 
-- **Current Version**: `v0.8.0-dockerized-ecosystem`
-- **Active Branch**: `feature/07-dockerize-web-admin`
-- **Current Phase**: **Phase 8: 24/7 Dedicated Broadcast Server Packaging — READY FOR PRODUCTION DEPLOYMENT**
-- **Next Milestone**: **Phase 9: Dedicated 24/7 Machine Deployment, Custom Domain Pointing & Client Apps**
-- **Last Updated**: 2026-10-04
+- **Current Version**: `v0.8.1-audit-hardening`
+- **Active Branch**: `main`
+- **Current Phase**: **Phase 8: 24/7 Dedicated Broadcast Server Packaging — HARDENED & VERIFIED**
+- **Next Milestone**: **Phase 9: Live Broadcast E2E Test, AutoDJ Fallback (`/fallback`), Custom Domain & Client Apps**
+- **Last Updated**: 2026-12-26
 - **Overall Health**: 🟢 Unified 3-Service Stack (`radiocharu_icecast`, `radiocharu_tunnel`, `radiocharu_web_admin`), Mobile Flutter App, and Telemetry Engine Live
 
 ---
@@ -16,8 +16,8 @@
 | **Directory Scaffolding** | ✅ Completed | Local workspace | `docs/`, `server/icecast/`, `server/tunnel/`, `web/`, `admin/`, `mobile_app/`, `tunnel/`, `shared/` initialized |
 | **AI Memory Kit** | ✅ Completed | `docs/` | `AGENT_RULES.md`, `MASTER_BLUEPRINT.md`, `CURRENT_STATE.md`, `PROJECT_LOG.md`, `NEXT_STEPS.md` |
 | **Root Git Configuration** | ✅ Completed | `.gitignore` | Configured for Node, Docker logs, OS metadata, Flutter/Dart, and environment secrets |
-| **Icecast Engine Docker** | 🟢 Running & Healthy | `localhost:8000` (`icecast:8000`) | Verified Alpine Icecast 2.4 container, clean global CORS, `/live` & `/status-json.xsl` live |
-| **Web & RJ Admin Docker** | 🟢 Running & Healthy | `localhost:3000` (`web_admin:80`) | Nginx Alpine container serving Listener Web Player (`/`), RJ Admin (`/admin/`), and reverse proxy |
+| **Icecast Engine Docker** | 🟢 Running & Healthy | `localhost:8000` (`icecast:8000`) | Verified Alpine Icecast 2.4 container, `.env` runtime template rendering (`envsubst`), 128KB burst (`131072`), `/live` & `/status-json.xsl` live |
+| **Web & RJ Admin Docker** | 🟢 Running & Healthy | `localhost:3000` (`web_admin:80`) | Nginx Alpine container serving Listener Web Player (`/`), RJ Admin (`/admin/`), same-origin LAN/domain proxy routing, single clean CORS header |
 | **Cloudflare Tunnel Gateway** | 🟢 COMPLETED & Production Ready | `stream.yourdomain.com` / `radio_net` | `radiocharu_tunnel` container configured on `radio_net` bridge with dynamic token injection; mobile cellular E2E streaming verified |
 | **Quick Ephemeral Tunnel** | 🟢 Test Scripts Ready | `*.trycloudflare.com` / `*.lhr.life` | Verified `tunnel/quick-tunnel.bat` & `tunnel/public-tunnel.bat` routing directly to `icecast:8000` |
 | **Signal-Driven Web App & PWA** | 🟢 Verified & Stable | `web/` & Port 3000 | Direct HTML5 audio streaming, reverse proxy to Icecast, real-time ON AIR telemetry |
@@ -62,6 +62,7 @@
 - [x] Phase 6 Multi-Platform Adaptive Flutter Client implemented and verified on Mobile, Tablet, and Desktop.
 - [x] Phase 7 Cloudflare & Public Streaming Pipeline COMPLETED: Zero Trust tunnel container, dynamic token injection, and mobile cellular E2E streaming verified.
 - [x] Phase 8 Unified 3-Service Docker Ecosystem COMPLETED: Ready for 1-click 24/7 dedicated broadcast machine deployment.
+- [x] Audit Hardening (`v0.8.1`): Removed hardcoded secrets from `icecast.xml` via `envsubst` template rendering (`entrypoint.sh`), tuned `ICECAST_BURST_SIZE=131072` (128KB) for faster mobile Play startup, updated `config.js` & `admin-config.js` for same-origin LAN/domain Nginx proxy routing, fixed RJ Admin Port (`8000`) & arrow rendering (`&rarr;`), deduplicated Nginx CORS headers (`proxy_hide_header`), and disabled localhost YP directory spam.
 
 ---
 

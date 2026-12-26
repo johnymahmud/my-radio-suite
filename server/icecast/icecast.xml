@@ -5,35 +5,37 @@
     <server-id>Radio Charu Broadcast Engine/2.4.4</server-id>
     <hostname>localhost</hostname>
 
-    <!-- Global Connection & Buffer Limits -->
+    <!-- Global Connection & Buffer Limits (injected from .env at runtime) -->
     <limits>
-        <clients>1000</clients>
-        <sources>10</sources>
+        <clients>${ICECAST_MAX_CLIENTS}</clients>
+        <sources>${ICECAST_MAX_SOURCES}</sources>
         <queue-size>524288</queue-size>
         <client-timeout>30</client-timeout>
         <header-timeout>15</header-timeout>
         <source-timeout>10</source-timeout>
         <burst-on-connect>1</burst-on-connect>
-        <burst-size>65535</burst-size>
+        <burst-size>${ICECAST_BURST_SIZE}</burst-size>
     </limits>
 
-    <!-- Global Authentication -->
+    <!-- Global Authentication (injected from .env at runtime; never hardcode secrets) -->
     <authentication>
-        <source-password>CharuLiveSource2026!</source-password>
-        <relay-password>CharuLiveRelay2026!</relay-password>
-        <admin-user>admin</admin-user>
-        <admin-password>CharuAdminSecure2026!</admin-password>
+        <source-password>${ICECAST_SOURCE_PASSWORD}</source-password>
+        <relay-password>${ICECAST_RELAY_PASSWORD}</relay-password>
+        <admin-user>${ICECAST_ADMIN_USER}</admin-user>
+        <admin-password>${ICECAST_ADMIN_PASSWORD}</admin-password>
     </authentication>
 
-    <!-- Default Directory Listing Settings -->
+    <!-- Public Xiph YP Directory Listing disabled on localhost to prevent listenurl error spam -->
+    <!--
     <directory>
         <yp-url-timeout>15</yp-url-timeout>
         <yp-url>http://dir.xiph.org/cgi-bin/yp-cgi</yp-url>
     </directory>
+    -->
 
     <!-- Network Binding -->
     <listen-socket>
-        <port>8000</port>
+        <port>${ICECAST_PORT}</port>
         <bind-address>0.0.0.0</bind-address>
     </listen-socket>
 
@@ -48,9 +50,9 @@
     <!-- Mountpoint Configuration: /live -->
     <mount type="normal">
         <mount-name>/live</mount-name>
-        <max-listeners>1000</max-listeners>
-        <burst-size>65535</burst-size>
-        <public>1</public>
+        <max-listeners>${ICECAST_MAX_CLIENTS}</max-listeners>
+        <burst-size>${ICECAST_BURST_SIZE}</burst-size>
+        <public>0</public>
         <stream-name>Radio Charu Live Stream</stream-name>
         <stream-description>The Voice of Charukola &amp; Beyond - 24/7 Live Stream</stream-description>
         <stream-url>https://radiocharu.com</stream-url>
@@ -64,7 +66,7 @@
     <mount type="normal">
         <mount-name>/fallback</mount-name>
         <max-listeners>500</max-listeners>
-        <burst-size>65535</burst-size>
+        <burst-size>${ICECAST_BURST_SIZE}</burst-size>
         <public>0</public>
         <stream-name>Radio Charu Ambient Loop</stream-name>
     </mount>

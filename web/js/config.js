@@ -3,22 +3,26 @@
  * Supports Dynamic Hostname Detection, Cloudflare Zero Trust Edge Tunnel, and Localhost Fallback
  */
 function detectBaseStreamUrl() {
+  // 1. Explicit custom stream domain override stored in browser
+  const storedDomain = localStorage.getItem('rc_stream_domain');
+  if (storedDomain) {
+    return storedDomain;
+  }
+
+  const protocol = window.location.protocol;
   const hostname = window.location.hostname;
-  
-  // If running on custom domain or public web host (e.g. *.web.app, *.firebaseapp.com, radio.charu.fm)
-  if (hostname && hostname !== 'localhost' && hostname !== '127.0.0.1') {
-    // If running on a dedicated stream subdomain, use origin
-    if (hostname.startsWith('stream.')) {
+
+  // 2. When served over HTTP/HTTPS via Nginx container (localhost:3000, LAN IP:3000, Cloudflare Tunnel, or custom domain),
+  //    use same-origin reverse proxy (/live & /status-json.xsl) so remote laptops & phones work seamlessly!
+  if ((protocol === 'http:' || protocol === 'https:') && hostname) {
+    // Only exclude static-only cloud hosts without Nginx reverse proxy (unless same origin is stream.*)
+    const isStaticCloudHost = hostname.endsWith('.web.app') || hostname.endsWith('.firebaseapp.com');
+    if (!isStaticCloudHost) {
       return window.location.origin;
     }
-    // Default production Cloudflare edge stream fallback (or configured custom stream domain)
-    const storedDomain = localStorage.getItem('rc_stream_domain');
-    if (storedDomain) {
-      return storedDomain;
-    }
   }
-  
-  // Default Local Development Engine
+
+  // 3. Fallback for local file:// or unconfigured static preview
   return 'http://localhost:8000';
 }
 

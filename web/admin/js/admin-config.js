@@ -3,16 +3,21 @@
  * Supports Dynamic Hostname Detection and Cloudflare Zero Trust Edge Tunnel
  */
 function detectAdminBaseUrl() {
+  const storedDomain = localStorage.getItem('rc_stream_domain');
+  if (storedDomain) {
+    return storedDomain;
+  }
+
+  const protocol = window.location.protocol;
   const hostname = window.location.hostname;
-  if (hostname && hostname !== 'localhost' && hostname !== '127.0.0.1') {
-    if (hostname.startsWith('stream.')) {
+
+  if ((protocol === 'http:' || protocol === 'https:') && hostname) {
+    const isStaticCloudHost = hostname.endsWith('.web.app') || hostname.endsWith('.firebaseapp.com');
+    if (!isStaticCloudHost) {
       return window.location.origin;
     }
-    const storedDomain = localStorage.getItem('rc_stream_domain');
-    if (storedDomain) {
-      return storedDomain;
-    }
   }
+
   return 'http://localhost:8000';
 }
 
@@ -31,7 +36,7 @@ const ADMIN_CONFIG = {
   DEFAULT_HOST: window.location.hostname && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1' 
     ? window.location.hostname 
     : 'localhost',
-  DEFAULT_PORT: window.location.port || '8000',
+  DEFAULT_PORT: '8000',
   DEFAULT_MOUNT: '/live',
   DEFAULT_SOURCE_USER: 'source',
   DEFAULT_SOURCE_PASS: 'CharuLiveSource2026!',
