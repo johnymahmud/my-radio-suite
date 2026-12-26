@@ -11,7 +11,7 @@ All architectural decisions, major implementation milestones, and key sessions a
   1. **Icecast Runtime Secret Injection & Burst Tuning**:
      - Added `gettext` (`envsubst`) to `server/icecast/Dockerfile` with CRLF-safe entrypoint handling.
      - Converted `server/icecast/icecast.xml` to a secret-free template mounted read-only (`/etc/icecast2/icecast.xml.template:ro`) and rendered to ephemeral `/tmp/icecast.xml` (`chmod 600`) in `server/icecast/entrypoint.sh`.
-     - Increased `ICECAST_BURST_SIZE` from `65535` (64KB) to `131072` (128KB) across `.env`, `server/.env`, `server/.env.example`, `docker-compose.yml`, `server/docker-compose.yml`, `entrypoint.sh`, and `/fallback` mount for faster mobile browser Play startup.
+     - Tested `ICECAST_BURST_SIZE=131072` and restored proven `65535` (64KB) after observing Android Chrome Mobile stalls with 128KB initial burst over chunked HTTP/1.1.
      - Disabled public Xiph YP directory pinging on localhost (`<public>0</public>`) to eliminate `Invalid listenurl` log errors.
   2. **Nginx CORS Header Deduplication (`web/nginx.conf`)**:
      - Added `proxy_hide_header` for upstream Icecast CORS headers on `/status-json.xsl` and `/live`, emitting a single clean CORS header set.
@@ -22,7 +22,7 @@ All architectural decisions, major implementation milestones, and key sessions a
      - Replaced literal LaTeX `$\rightarrow$` strings in BUTT and Mixxx setup guides with `&rarr;`.
   4. **End-to-End Live Verification**:
      - Verified live Mixxx broadcast (`48000 Hz`, Windows WASAPI) -> Icecast -> Nginx -> Mobile browser over LAN Wi-Fi (`ON AIR`, live listener count `1`, `192 kbps`, instant audio playback).
-     - Verified single CORS header set on `http://localhost:3000/status-json.xsl` and `burst-size` = `131072` inside running Icecast container.
+     - Verified single CORS header set on `http://localhost:3000/status-json.xsl` and `burst-size` = `65535` inside running Icecast container.
 - **Architectural Rationale**: Eliminates committed Icecast passwords, prevents strict browser CORS rejections, enables seamless remote LAN/mobile/tunnel playback through Nginx reverse proxy, and reduces mobile audio startup latency.
 
 ---

@@ -1,7 +1,7 @@
 # Radio Charu: Next Actionable Steps & Roadmap
 
 ## Phase 8 Status: UNIFIED 3-SERVICE DOCKER ECOSYSTEM HARDENED & OPERATIONAL ✅ (`v0.8.1`)
-- **`radiocharu_icecast`**: Core streaming engine on port `8000` with runtime `.env` template injection (`envsubst`) and `131072` (128KB) instant burst tuning.
+- **`radiocharu_icecast`**: Core streaming engine on port `8000` with runtime `.env` template injection (`envsubst`) and proven `65535` (64KB) burst tuning.
 - **`radiocharu_web_admin`**: Lightweight Nginx container serving listener player (`:3000`), RJ control panel (`:3000/admin/`), same-origin LAN/domain proxy routing, and single clean CORS headers for `/status-json.xsl` & `/live`.
 - **`radiocharu_tunnel`**: Zero-trust edge container (`cloudflare/cloudflared:latest`) on custom bridge network `radio_net` (verified connected to Cloudflare Dhaka `dac07` & Mumbai `bom08` QUIC edge).
 - **Verification**: All endpoints verified 200 OK locally and over LAN mobile browser with live Mixxx broadcasting.
